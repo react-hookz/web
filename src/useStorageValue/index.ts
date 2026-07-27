@@ -84,9 +84,9 @@ const removeStorageListener = (s: Storage, key: string, listener: CallableFuncti
 
 export type UseStorageValueOptions<T, InitializeWithValue extends boolean | undefined> = {
 	/**
-	 * Value to return if `key` is not present in LocalStorage.
+	 * Value to return if `key` is not present in the storage.
 	 *
-	 * @default undefined
+	 * @default null
 	 */
 	defaultValue?: T;
 
@@ -129,11 +129,6 @@ export type UseStorageValueResult<
 	fetch: () => void;
 };
 
-const DEFAULT_OPTIONS = {
-	defaultValue: null,
-	initializeWithValue: true,
-};
-
 export function useStorageValue<
 	Type,
 	Default extends Type = Type,
@@ -143,7 +138,12 @@ export function useStorageValue<
 	key: string,
 	options?: UseStorageValueOptions<Type, Initialize>,
 ): UseStorageValueResult<Type, Default, Initialize> {
-	const optionsRef = useSyncedRef({...DEFAULT_OPTIONS, ...options});
+	const optionsRef = useSyncedRef({
+		defaultValue: options?.defaultValue ?? null,
+		initializeWithValue: options?.initializeWithValue ?? true,
+		parse: options?.parse,
+		stringify: options?.stringify,
+	});
 	const parse = (str: string | null, fallback: Type | null): Type | null => {
 		const parseFunction = optionsRef.current.parse ?? defaultParse;
 		return parseFunction(str, fallback);
