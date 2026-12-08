@@ -27,10 +27,14 @@ vite.config.ts              # test, lint and format config, all three
 ## Stack
 
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
-- oxlint with `@ver0/oxlint-config` presets plus `oxlint-tsgolint` type-aware rules; oxfmt for formatting.
+- oxlint with `@ver0/oxlint-config` presets; type-aware rules and type checks run on tsrs, which vite-plus bundles;
+  oxfmt for formatting.
 - TypeScript 7 native compiler builds `dist` from `tsconfig.build.json`. No bundler.
-- Vitest 4, two projects split by filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
-- yarn 4 via corepack, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
+- Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`. Two projects split by filename: `*.dom.test.ts`
+  runs in jsdom, `*.ssr.test.ts` in node.
+- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together:
+  they are pinned in the `.yarnrc.yml` catalog and `resolutions`, and `vp migrate` updates them as one set.
+- yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
   `corepack enable`, no `actions/setup-node` and no direct `yarn` call belongs in a workflow.
