@@ -13,7 +13,7 @@ If you are contributing for the first time, we recommend reading this
 3. Change folder to the cloned repo: `cd ./web`
 4. Enable corepack so the pinned yarn version is used: `corepack enable`
 5. Install dependencies: `yarn`
-6. Make sure everything passes: `yarn lint && yarn test && yarn build`
+6. Make sure everything passes: `yarn check && yarn test && yarn build`
 7. Create a branch for your PR: `git checkout -b pr/my-awesome-hook`
    - if you are adding a new hook, name the branch based on the hook: `pr/useUpdateEffect`
    - if your change fixes an issue, name the branch based on the issue number: `pr/fix-12345`
@@ -38,6 +38,7 @@ what CI runs:
 
 | Script           | What it does                                                          |
 | ---------------- | --------------------------------------------------------------------- |
+| `yarn check`     | formatting, lint and type checks in one pass, as CI runs them         |
 | `yarn fmt`       | format sources with oxfmt (`yarn fmt:check` verifies without writing) |
 | `yarn lint`      | oxlint with type-aware rules; also reports TypeScript errors          |
 | `yarn lint:fix`  | the same, applying autofixes                                          |

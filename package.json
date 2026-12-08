@@ -37,12 +37,13 @@
 	"scripts": {
 		"build": "vp run build:clean && tsc --version && tsc --project ./tsconfig.build.json",
 		"build:clean": "rimraf ./dist",
-		"fmt": "vp fmt --write",
+		"check": "vp check",
+		"fmt": "vp fmt",
 		"fmt:check": "vp fmt --check",
 		"lint": "vp lint",
 		"lint:fix": "vp lint --fix",
-		"test": "vp test --run",
-		"test:coverage": "vp test --run --coverage",
+		"test": "vp test",
+		"test:coverage": "vp test --coverage",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
