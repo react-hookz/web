@@ -1,4 +1,4 @@
-import type {OxlintConfig} from 'oxlint';
+import type {OxlintConfig} from 'vite-plus/lint';
 import {defineConfig} from 'vite-plus';
 import javascript from '@ver0/oxlint-config/javascript.js';
 import typescript from '@ver0/oxlint-config/typescript.js';
@@ -15,6 +15,15 @@ const repoOverrides: OxlintConfig = {
 		// Single-use type parameters in exported hooks are public API --
 		// removing one changes the generic arity and breaks explicit callers.
 		'typescript/no-unnecessary-type-parameters': 'off',
+		// React Compiler rules: the hooks read refs during render, take hooks
+		// and dependency lists as parameters, and sync state in effects by
+		// design, so these rules flag the library's public contract.
+		'react/refs': 'off',
+		'react/hooks': 'off',
+		'react/use-memo': 'off',
+		'react/memo-dependencies': 'off',
+		'react/exhaustive-effect-dependencies': 'off',
+		'react/set-state-in-effect': 'off',
 	},
 	overrides: [
 		{
@@ -40,6 +49,9 @@ const repoOverrides: OxlintConfig = {
 
 export default defineConfig({
 	test: {
+		// useMeasure and useResizeObserver tests read the calls of the
+		// ResizeObserver mock that the hook module creates once, in an earlier test.
+		clearMocks: false,
 		dir: './src',
 		setupFiles: ['./src/util/testing/setup/react-hooks.test.ts', './src/util/testing/setup/vibrate.test.ts'],
 		passWithNoTests: true,
@@ -48,7 +60,6 @@ export default defineConfig({
 		execArgv: ['--no-experimental-webstorage'],
 		projects: [
 			{
-				extends: true,
 				test: {
 					name: 'DOM',
 					include: ['**/*.dom.test.ts'],
@@ -56,7 +67,6 @@ export default defineConfig({
 				},
 			},
 			{
-				extends: true,
 				test: {
 					name: 'SSR',
 					include: ['**/*.ssr.test.ts'],
@@ -66,7 +76,7 @@ export default defineConfig({
 		],
 	},
 	lint: {
-		options: {typeCheck: true},
+		options: {typeAware: true, typeCheck: true},
 		extends: [javascript, typescript, react, browser, vitest, repoOverrides],
 		ignorePatterns: ['.claude', '.idea', 'dist', 'coverage', 'CHANGELOG.md'],
 	},
