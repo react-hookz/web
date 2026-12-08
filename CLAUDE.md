@@ -81,10 +81,11 @@ vite.config.ts              # test, lint and format config, all three
 
 ## Verification
 
-- `vp fmt --write` — oxfmt; `vp fmt --check` is what CI runs.
-- `vp lint` — oxlint plus full tsc diagnostics (`lint.options.typeCheck`), so this also type-checks test files, which
-  `tsconfig.build.json` excludes.
-- `vp test --run` — full suite; `vp test --run --coverage` for coverage.
+- `vp check` — format check, oxlint and type checks in one pass; this is what CI's Lint job runs. `vp fmt` writes the
+  formatting.
+- `vp lint` — oxlint plus full type-check diagnostics from tsrs (`lint.options.typeCheck`), so this also type-checks
+  test files, which `tsconfig.build.json` excludes.
+- `vp test` — full suite, one run; `vp test --coverage` for coverage.
 - `tsc --project ./tsconfig.build.json` — the build; `isolatedDeclarations` violations surface only here.
 
 CI runs Lint, Build and Test (Node LTS) on every PR and master push.
