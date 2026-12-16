@@ -25,6 +25,13 @@ const invokeStorageKeyListeners = (s: Storage, key: string, value: string | null
 };
 
 const storageEventHandler = (evt: StorageEvent) => {
+	if (evt.storageArea && evt.key === null) {
+		for (const key of storageListeners.get(evt.storageArea)?.keys() ?? []) {
+			invokeStorageKeyListeners(evt.storageArea, key, null);
+		}
+		return;
+	}
+
 	if (evt.storageArea && evt.key !== null && evt.key !== '' && evt.newValue !== null && evt.newValue !== '') {
 		invokeStorageKeyListeners(evt.storageArea, evt.key, evt.newValue);
 	}
