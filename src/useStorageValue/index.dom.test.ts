@@ -329,6 +329,45 @@ describe('useStorageValue', () => {
 
 			globalThis.localStorage.removeItem('foo');
 		});
+
+		it('should reset all watched keys in the cleared storage', async () => {
+			const {localStorage, sessionStorage} = globalThis;
+			localStorage.setItem('theme', '"dark"');
+			localStorage.setItem('density', '"compact"');
+			sessionStorage.setItem('theme', '"preview"');
+
+			try {
+				const {result} = await renderHook(() => ({
+					theme: useStorageValue(localStorage, 'theme', {defaultValue: 'light'}).value,
+					density: useStorageValue(localStorage, 'density', {defaultValue: 'comfortable'}).value,
+					preview: useStorageValue(sessionStorage, 'theme', {defaultValue: 'light'}).value,
+				}));
+				expect(expectResultValue(result)).toEqual({theme: 'dark', density: 'compact', preview: 'preview'});
+
+				await act(async () => {
+					localStorage.clear();
+					globalThis.dispatchEvent(new StorageEvent('storage', {storageArea: localStorage}));
+				});
+
+				expect(expectResultValue(result)).toEqual({theme: 'light', density: 'comfortable', preview: 'preview'});
+			} finally {
+				localStorage.removeItem('theme');
+				localStorage.removeItem('density');
+				sessionStorage.removeItem('theme');
+			}
+		});
+
+		it('should ignore clear events for storage without listeners', async () => {
+			const {result} = await renderHook(() =>
+				useStorageValue(globalThis.localStorage, 'theme', {defaultValue: 'light'}),
+			);
+
+			await act(async () => {
+				globalThis.dispatchEvent(new StorageEvent('storage', {storageArea: globalThis.sessionStorage}));
+			});
+
+			expect(expectResultValue(result).value).toBe('light');
+		});
 	});
 
 	describe('synchronisation', () => {
