@@ -38,6 +38,7 @@ what CI runs:
 
 | Script           | What it does                                                          |
 | ---------------- | --------------------------------------------------------------------- |
+| `yarn check`     | formatting, lint and type checks in one pass, as CI runs them         |
 | `yarn fmt`       | format sources with oxfmt (`yarn fmt:check` verifies without writing) |
 | `yarn lint`      | oxlint with type-aware rules; also reports TypeScript errors          |
 | `yarn lint:fix`  | the same, applying autofixes                                          |
