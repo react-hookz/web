@@ -31,6 +31,14 @@ describe('useSet', () => {
 		expect(value.size).toBe(3);
 	});
 
+	it('should accept a lazy initializer during server rendering', async () => {
+		const initialize = vi.fn(() => [1, 2]);
+		const {result} = await renderHook(() => useSet(initialize));
+		const value = expectResultValue(result);
+		expect(value.has(1)).toBe(true);
+		expect(initialize).toHaveBeenCalledTimes(1);
+	});
+
 	it('`add` should invoke original method and rerender component', async () => {
 		const spy = vi.spyOn(Set.prototype, 'add');
 		let i = 0;

@@ -37,6 +37,20 @@ describe('useMap', () => {
 		expect(value.size).toBe(3);
 	});
 
+	it('should initialize lazily and preserve values on rerender', async () => {
+		const initialize = vi.fn((): ReadonlyArray<readonly [string, number]> => [['foo', 1]]);
+		const {result, rerender} = await renderHook(() => useMap(initialize));
+		const value = expectResultValue(result);
+		expect(value.get('foo')).toBe(1);
+		await act(async () => {
+			value.set('bar', 2);
+		});
+		await rerender();
+		expect(initialize).toHaveBeenCalledTimes(1);
+		expect(expectResultValue(result)).toBe(value);
+		expect(expectResultValue(result).get('bar')).toBe(2);
+	});
+
 	it('`set` should invoke original method and rerender component', async () => {
 		const spy = vi.spyOn(Map.prototype, 'set');
 		let i = 0;
