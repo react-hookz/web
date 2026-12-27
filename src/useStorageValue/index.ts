@@ -109,6 +109,19 @@ export type UseStorageValueOptions<T, InitializeWithValue extends boolean | unde
 	stringify?: (data: T) => string | null;
 };
 
+/**
+ * Options of a hook that never yields `undefined`: it reads the storage on the first render, and a
+ * missing key yields `defaultValue`.
+ */
+export type UseStorageValueOptionsWithDefault<T> = UseStorageValueOptions<T, true | undefined> & {
+	defaultValue: T;
+
+	/**
+	 * Left out, because a custom `parse` can return `null` in spite of the default.
+	 */
+	parse?: never;
+};
+
 type UseStorageValueValue<
 	Type,
 	Default extends Type = Type,
@@ -129,6 +142,20 @@ export type UseStorageValueResult<
 	fetch: () => void;
 };
 
+export function useStorageValue<Type>(
+	storage: Storage,
+	key: string,
+	options: UseStorageValueOptionsWithDefault<Type>,
+): UseStorageValueResult<Type, Type, true>;
+export function useStorageValue<
+	Type,
+	Default extends Type = Type,
+	Initialize extends boolean | undefined = boolean | undefined,
+>(
+	storage: Storage,
+	key: string,
+	options?: UseStorageValueOptions<Type, Initialize>,
+): UseStorageValueResult<Type, Default, Initialize>;
 export function useStorageValue<
 	Type,
 	Default extends Type = Type,
