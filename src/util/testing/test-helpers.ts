@@ -16,18 +16,6 @@ export function expectResultValue<T>(result: ResultValue<T> | undefined): T {
 }
 
 /**
- * Helper to assert that a mock has produced a result for the given call and
- * extract it.
- */
-export function expectCallResult<Result>(mock: {mock: {results: Result[]}}, index = 0): Result {
-	const result = mock.mock.results[index];
-
-	expect(result).toBeDefined();
-
-	return result!;
-}
-
-/**
  * Helper to assert that a mock has been called at least `index + 1` times and
  * extract the arguments of that call.
  */

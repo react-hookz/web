@@ -1,27 +1,10 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {describe, expect, it} from 'vite-plus/test';
 import {useScreenOrientation} from '../index.js';
-import {expectCallArgs, expectCallResult, expectResultValue} from '../util/testing/test-helpers.js';
+import {mediaQueries} from '../util/testing/fakes/media-queries.js';
+import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useScreenOrientation', () => {
-	const matchMediaMock = vi.fn((query: string) => ({
-		matches: false,
-		media: query,
-		onchange: null,
-		addEventListener: vi.fn(),
-		removeEventListener: vi.fn(),
-		dispatchEvent: vi.fn(),
-	}));
-
-	vi.stubGlobal('matchMedia', matchMediaMock);
-
-	beforeEach(() => {
-		matchMediaMock.mockClear();
-	});
-	afterEach(() => {
-		matchMediaMock.mockClear();
-	});
-
 	it('should be defined', async () => {
 		expect(useScreenOrientation).toBeDefined();
 	});
@@ -41,18 +24,8 @@ describe('useScreenOrientation', () => {
 		const {result} = await renderHook(() => useScreenOrientation());
 		expect(result.value).toBe('landscape');
 
-		const mockResult = expectCallResult(matchMediaMock, 0);
-		expect(mockResult.type).toEqual('return');
-		if (mockResult.type !== 'return') {
-			return;
-		}
-
-		const mql = mockResult.value;
-		mql.matches = true;
-
 		await act(async () => {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-call
-			expectCallArgs(mql.addEventListener, 0)[1]();
+			mediaQueries.set('(orientation: portrait)', true);
 		});
 
 		expect(result.value).toBe('portrait');
