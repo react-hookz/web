@@ -13,8 +13,9 @@ repository-wide rules.
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
 - Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Two projects split by
   filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
-- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together:
-  they are pinned in the `.yarnrc.yml` catalog and `resolutions`, and `vp migrate` updates them as one set.
+- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together: the
+  `.yarnrc.yml` catalog pins all four, `resolutions` also pins `vite` and `vitest`, and `vp migrate` updates them as one
+  set. Remove the `npmPreapprovedPackages` entries that it adds: they exempt the toolchain from the release-age gate.
 - yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
