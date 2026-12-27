@@ -31,6 +31,20 @@ describe('useSet', () => {
 		expect(value.size).toBe(3);
 	});
 
+	it('should initialize lazily and preserve values on rerender', async () => {
+		const initialize = vi.fn(() => [1, 2]);
+		const {result, rerender} = await renderHook(() => useSet(initialize));
+		const value = expectResultValue(result);
+		expect(value.has(1)).toBe(true);
+		await act(async () => {
+			value.add(3);
+		});
+		await rerender();
+		expect(initialize).toHaveBeenCalledTimes(1);
+		expect(expectResultValue(result)).toBe(value);
+		expect(expectResultValue(result).has(3)).toBe(true);
+	});
+
 	it('`add` should invoke original method and rerender component', async () => {
 		const spy = vi.spyOn(Set.prototype, 'add');
 		let i = 0;
