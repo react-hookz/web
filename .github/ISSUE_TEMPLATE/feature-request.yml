@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the existing [issues](https://github.com/react-hookz/web/issues?q=is%3Aissue) and [pull requests](https://github.com/react-hookz/web/pulls) first. A new hook must be useful in many applications and not easy to compose from existing hooks.
+        Please check the existing [issues](https://github.com/react-hookz/web/issues?q=is%3Aissue) and [pull requests](https://github.com/react-hookz/web/pulls) first. A new hook must be useful in many applications and not easy to compose from existing hooks. If you want to implement it, wait until we agree on it here: until then its pull request stays untouched.
   - type: input
     id: hook
     attributes:
@@ -31,5 +31,16 @@ body:
     attributes:
       label: Current workaround
       description: How do you solve this now, and why are the existing hooks not enough?
+    validations:
+      required: true
+  - type: dropdown
+    id: author
+    attributes:
+      label: Who wrote this?
+      description: AI-generated issues are welcome too, we only need to know.
+      options:
+        - Human
+        - Human with AI help
+        - AI
     validations:
       required: true

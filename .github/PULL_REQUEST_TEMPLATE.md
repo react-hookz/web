@@ -7,7 +7,7 @@ The type decides the released version: https://github.com/react-hookz/web/blob/m
 
 <!--
 What is wrong or missing? Link the issue if there is one: "Fixes #123".
-For a new hook, describe a real use case and why the existing hooks do not cover it.
+For a new hook, link the issue where we agreed on it. Without that the pull request stays untouched.
 -->
 
 ## Solution
@@ -20,3 +20,7 @@ For a new hook, follow https://github.com/react-hookz/web/blob/master/CONTRIBUTI
 ## Breaking changes
 
 <!-- What existing code stops working or compiling, and how to migrate it. Write "None" if nothing does. -->
+
+## AI use
+
+<!-- Did AI write the code or this text, or help with them? It is welcome, just say so. Write "None" otherwise. -->
