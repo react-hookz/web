@@ -1,27 +1,11 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
 import {useEffect} from 'react';
-import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {afterAll, afterEach, beforeAll, describe, expect, it, vi} from 'vite-plus/test';
 import {borderBoxMeasurer, useMeasure} from '../index.js';
-import {expectCallArgs, expectResultValue} from '../util/testing/test-helpers.js';
+import {createResizeEntry, resizeObservers} from '../util/testing/fakes/resize-observer.js';
+import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useMeasure', () => {
-	const observeSpy = vi.fn();
-	const unobserveSpy = vi.fn();
-	const disconnectSpy = vi.fn();
-
-	// A function declaration keeps the mock constructable -- vitest 4 mocks
-	// with arrow implementations cannot be called with `new`.
-	function resizeObserverMock(_cb: (entries: ResizeObserverEntry[]) => void) {
-		return {
-			observe: observeSpy,
-			unobserve: unobserveSpy,
-			disconnect: disconnectSpy,
-		};
-	}
-
-	const ResizeObserverSpy = vi.fn(resizeObserverMock);
-	const initialRO = globalThis.ResizeObserver;
-
 	const raf = globalThis.requestAnimationFrame;
 	const caf = globalThis.cancelAnimationFrame;
 
@@ -32,14 +16,6 @@ describe('useMeasure', () => {
 		globalThis.cancelAnimationFrame = (cb) => {
 			clearTimeout(cb);
 		};
-
-		vi.stubGlobal('ResizeObserver', ResizeObserverSpy);
-	});
-
-	beforeEach(() => {
-		observeSpy.mockClear();
-		unobserveSpy.mockClear();
-		disconnectSpy.mockClear();
 	});
 
 	afterEach(() => {
@@ -48,8 +24,6 @@ describe('useMeasure', () => {
 
 	afterAll(() => {
 		vi.useRealTimers();
-
-		globalThis.ResizeObserver = initialRO;
 
 		globalThis.requestAnimationFrame = raf;
 		globalThis.cancelAnimationFrame = caf;
@@ -91,20 +65,7 @@ describe('useMeasure', () => {
 			return measure;
 		});
 
-		const measures = {
-			width: 0,
-			height: 0,
-		};
-
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry = {
-			target: div,
-			contentRect: {width: 0, height: 0},
-			borderBoxSize: {},
-			contentBoxSize: {},
-		} as unknown as ResizeObserverEntry;
-
-		expectCallArgs(ResizeObserverSpy, 0)[0]([entry]);
+		resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}));
 		let value = expectResultValue(result);
 		expect(value[0]).toBeUndefined();
 
@@ -114,7 +75,7 @@ describe('useMeasure', () => {
 
 		value = expectResultValue(result);
 		expect(value[1]).toStrictEqual({current: div});
-		expect(value[0]).toStrictEqual(measures);
+		expect(value[0]).toStrictEqual({width: 100, height: 50});
 	});
 
 	it('should set state by the given measurer', async () => {
@@ -129,15 +90,7 @@ describe('useMeasure', () => {
 			return measure;
 		});
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry = {
-			target: div,
-			contentRect: {width: 5, height: 3},
-			borderBoxSize: [{inlineSize: 9, blockSize: 7}],
-			contentBoxSize: {},
-		} as unknown as ResizeObserverEntry;
-
-		expectCallArgs(ResizeObserverSpy, 0)[0]([entry]);
+		resizeObservers.notify(createResizeEntry(div, {width: 5, height: 3}, {width: 9, height: 7}));
 
 		await act(async () => {
 			vi.advanceTimersByTime(1);
@@ -149,7 +102,7 @@ describe('useMeasure', () => {
 
 	it('should observe the requested box model', async () => {
 		const div = document.createElement('div');
-		await renderHook(() => {
+		const {result} = await renderHook(() => {
 			const measure = useMeasure<HTMLDivElement>(true, borderBoxMeasurer, 'border-box');
 
 			useEffect(() => {
@@ -159,6 +112,13 @@ describe('useMeasure', () => {
 			return measure;
 		});
 
-		expect(observeSpy).toHaveBeenCalledWith(div, {box: 'border-box'});
+		resizeObservers.notify(createResizeEntry(div, {width: 5, height: 3}));
+		resizeObservers.notify(createResizeEntry(div, {width: 5, height: 3}, {width: 9, height: 7}));
+
+		await act(async () => {
+			vi.advanceTimersByTime(1);
+		});
+
+		expect(expectResultValue(result)[0]).toStrictEqual({width: 9, height: 7});
 	});
 });

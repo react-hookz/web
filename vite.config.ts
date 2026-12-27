@@ -49,9 +49,6 @@ const repoOverrides: OxlintConfig = {
 
 export default defineConfig({
 	test: {
-		// useMeasure and useResizeObserver tests read the calls of the
-		// ResizeObserver mock that the hook module creates once, in an earlier test.
-		clearMocks: false,
 		dir: './src',
 		setupFiles: ['./src/util/testing/setup/react-hooks.test.ts', './src/util/testing/setup/vibrate.test.ts'],
 		passWithNoTests: true,
