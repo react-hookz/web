@@ -8,27 +8,9 @@ feature count.
 React hook conventions live in `.claude/rules/react.md` and load with any `src/**/*.ts` file. This file covers the
 repository-wide rules.
 
-## Structure
-
-```
-src/
-├── index.ts                # barrel; every hook and public type is re-exported here
-├── types.ts                # shared public types
-├── <useHook>/
-│   ├── index.ts            # implementation -- named export, explicit return type, JSDoc
-│   ├── index.dom.test.ts   # DOM test (vitest "DOM" project, jsdom)
-│   └── index.ssr.test.ts   # SSR test (vitest "SSR" project, node)
-└── util/                   # internals: const.ts (isBrowser), misc.ts, resolve-hook-state.ts
-    └── testing/            # test-only helpers, excluded from the build
-dist/                       # tsc output, published as-is -- never edit
-vite.config.ts              # test, lint and format config, all three
-```
-
 ## Stack
 
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
-- oxlint with `@ver0/oxlint-config` presets plus `oxlint-tsgolint` type-aware rules; oxfmt for formatting.
-- TypeScript 7 native compiler builds `dist` from `tsconfig.build.json`. No bundler.
 - Vitest 4, two projects split by filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
 - yarn 4 via corepack, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
@@ -39,7 +21,7 @@ vite.config.ts              # test, lint and format config, all three
 
 **Hooks:**
 
-- One directory per hook, `src/<useHook>/index.ts`, named export, no default export.
+- One directory per hook, `src/<useHook>/index.ts`, named export with JSDoc, no default export.
 - Export every custom parameter and return type alongside the hook. No `I`/`T` prefixes.
 - Re-export from `src/index.ts` under its category comment, and add an entry to the README hook list.
 - Import sibling hooks by path with extension: `import {useToggle} from '../useToggle/index.js'`, never from `'..'`.
@@ -82,8 +64,6 @@ vite.config.ts              # test, lint and format config, all three
   `tsconfig.build.json` excludes.
 - `vp test --run` — full suite; `vp test --run --coverage` for coverage.
 - `tsc --project ./tsconfig.build.json` — the build; `isolatedDeclarations` violations surface only here.
-
-CI runs Lint, Build and Test (Node LTS) on every PR and master push.
 
 ## Critical Constraints
 
