@@ -1,3 +1,7 @@
+import {reportBuildDiagnostics} from './util/build-diagnostics.js';
+
+void reportBuildDiagnostics();
+
 // Callback
 export * from './useDebouncedCallback/index.js';
 export * from './useRafCallback/index.js';
