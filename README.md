@@ -16,6 +16,21 @@
 
 `@react-hookz/web` is a library of general-purpose React hooks built with care and SSR compatibility in mind.
 
+## Used by
+
+- [**Grafana**](https://github.com/grafana/grafana) — Observability and data visualization platform.
+- [**Backstage**](https://github.com/backstage/backstage) — Framework for building developer portals.
+- [**Azure Logic Apps**](https://github.com/Azure/LogicAppsUX) — Workflow designer by Microsoft.
+- [**NVIDIA OSMO**](https://github.com/NVIDIA/OSMO) — Web UI of the platform for Physical AI workloads.
+- [**LikeC4**](https://github.com/likec4/likec4) — Software architecture diagrams.
+- [**CryoET Data Portal**](https://github.com/chanzuckerberg/cryoet-data-portal) — Cryo-electron tomography data by Chan
+  Zuckerberg Initiative.
+- [**Pyth Network**](https://github.com/pyth-network/pyth-crosschain) — Staking app of the price oracle.
+- [**JuiceFS CSI Driver**](https://github.com/juicedata/juicefs-csi-driver) — Dashboard of the Kubernetes storage
+  driver.
+
+And [many more](https://github.com/react-hookz/web/network/dependents?package_id=UGFja2FnZS0yMTI0NzY0NjU1).
+
 ## Install
 
 This one is pretty simple, everyone knows what to do:
