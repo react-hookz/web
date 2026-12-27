@@ -59,3 +59,14 @@ body:
       description:
         Browser and OS. For SSR problems, also the server framework. For type problems, also the TypeScript version.
       placeholder: Safari 26 on iOS, Next.js 16, TypeScript 7.1
+  - type: dropdown
+    id: author
+    attributes:
+      label: Who wrote this?
+      description: AI-generated issues are welcome too, we only need to know.
+      options:
+        - Human
+        - Human with AI help
+        - AI
+    validations:
+      required: true
