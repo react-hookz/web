@@ -44,7 +44,6 @@ jobs:
 
       - name: 'Release'
         env:
-          # PAT instead of GITHUB_TOKEN so the published release triggers the Discord workflow
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: vp exec semantic-release
 
