@@ -97,4 +97,23 @@ describe('useNetworkState', () => {
 		});
 		expect(expectResultValue(result).online).toBe(true);
 	});
+
+	it('should keep `previous` until `online` changes again', async () => {
+		const {result} = await renderHook(() => useNetworkState());
+
+		await act(async () => {
+			network.goOffline();
+		});
+		expect(expectResultValue(result)).toMatchObject({online: false, previous: true});
+
+		await act(async () => {
+			network.setConnection({rtt: 100});
+		});
+		expect(expectResultValue(result)).toMatchObject({online: false, previous: true});
+
+		await act(async () => {
+			network.goOnline();
+		});
+		expect(expectResultValue(result)).toMatchObject({online: true, previous: false});
+	});
 });

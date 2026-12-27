@@ -18,8 +18,8 @@ export type UseNetworkState = {
 	 */
 	online: boolean | undefined;
 	/**
-	 * @desc Previous value of `online` property. Helps to identify if browser
-	 * just connected or lost connection.
+	 * @desc Value of `online` property before its last change. Helps to identify if
+	 * browser just connected or lost connection.
 	 */
 	previous: boolean | undefined;
 	/**
@@ -77,7 +77,7 @@ function getConnectionState(previousState?: UseNetworkState): UseNetworkState {
 
 	return {
 		online,
-		previous: previousOnline,
+		previous: online === previousOnline ? previousState?.previous : previousOnline,
 		since: online === previousOnline ? previousState?.since : new Date(),
 		downlink: conn?.downlink,
 		downlinkMax: conn?.downlinkMax,
