@@ -2,6 +2,7 @@ import {act, renderHook} from '@ver0/react-hooks-testing';
 import {useRef} from 'react';
 import {describe, expect, it} from 'vite-plus/test';
 import {useNetworkState} from '../index.js';
+import {network} from '../util/testing/fakes/network.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useNetworkState', () => {
@@ -51,5 +52,49 @@ describe('useNetworkState', () => {
 		value = expectResultValue(hook.result);
 		expect(value[1]).toBe(2);
 		expect(value[0]).not.toBe(previousNWState);
+	});
+
+	it('should return the state of the connection', async () => {
+		const {result} = await renderHook(() => useNetworkState());
+
+		expect(expectResultValue(result)).toMatchObject({
+			online: true,
+			downlink: 10,
+			downlinkMax: 100,
+			effectiveType: '4g',
+			rtt: 50,
+			saveData: false,
+			type: 'wifi',
+		});
+	});
+
+	it('should update when the connection changes', async () => {
+		const {result} = await renderHook(() => useNetworkState());
+
+		await act(async () => {
+			network.setConnection({effectiveType: '2g', saveData: true, type: 'cellular'});
+		});
+
+		expect(expectResultValue(result)).toMatchObject({
+			online: true,
+			downlink: 10,
+			effectiveType: '2g',
+			saveData: true,
+			type: 'cellular',
+		});
+	});
+
+	it('should update when the browser goes offline and online', async () => {
+		const {result} = await renderHook(() => useNetworkState());
+
+		await act(async () => {
+			network.goOffline();
+		});
+		expect(expectResultValue(result).online).toBe(false);
+
+		await act(async () => {
+			network.goOnline();
+		});
+		expect(expectResultValue(result).online).toBe(true);
 	});
 });
