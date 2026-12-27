@@ -5,8 +5,8 @@ browsers and during SSR. Every hook is public API: a signature change is a chang
 merging to `master` publishes automatically. Correctness under SSR and a small, honest public surface matter more than
 feature count.
 
-Language-level conventions (TypeScript, React, testing) live in `.claude/rules/` and load per file type. This file
-covers what is specific to this repository.
+React hook conventions live in `.claude/rules/react.md` and load with any `src/**/*.ts` file. This file covers the
+repository-wide rules.
 
 ## Structure
 
