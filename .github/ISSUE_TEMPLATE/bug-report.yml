@@ -1,0 +1,61 @@
+name: 🐛 Bug report
+description: A hook, its types or the package itself doesn't work as expected
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the existing [issues](https://github.com/react-hookz/web/issues?q=is%3Aissue) and [pull requests](https://github.com/react-hookz/web/pulls) first. If you already know the fix, a pull request with a failing test is even better than a report.
+  - type: input
+    id: hook
+    attributes:
+      label: Hook or area
+      description: The hook that fails, or another part of the package, such as the install or an import.
+      placeholder: useLocalStorageValue
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens?
+      description: Paste error messages and stack traces as text.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description:
+        Paste the smallest component that shows the problem, and list the steps to trigger it. A link to a [StackBlitz
+        project](https://vite.new/react-ts) or a repository also works.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: '`@react-hookz/web` version'
+      description: If an older version works, name that one too.
+      placeholder: 26.1.1, worked in 25.3.0
+    validations:
+      required: true
+  - type: input
+    id: react-version
+    attributes:
+      label: React version
+      description: If your `react-dom` version is different, name it too.
+      placeholder: 19.3.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description:
+        Browser and OS. For SSR problems, also the server framework. For type problems, also the TypeScript version.
+      placeholder: Safari 26 on iOS, Next.js 16, TypeScript 7.1
