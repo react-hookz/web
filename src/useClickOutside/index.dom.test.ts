@@ -1,9 +1,15 @@
 import {renderHook} from '@ver0/react-hooks-testing';
 import type {RefObject} from 'react';
-import {describe, expect, it, vi} from 'vite-plus/test';
+import {beforeAll, describe, expect, it, vi} from 'vite-plus/test';
 import {useClickOutside} from '../index.js';
 
 describe('useClickOutside', () => {
+	// constraint: the first render of a file makes React add its own listener to the document, and the tests count
+	// listeners.
+	beforeAll(async () => {
+		await renderHook(() => {});
+	});
+
 	it('should be defined', async () => {
 		expect(useClickOutside).toBeDefined();
 	});
@@ -33,9 +39,6 @@ describe('useClickOutside', () => {
 		await unmount();
 		expect(addSpy).toHaveBeenCalledTimes(2);
 		expect(removeSpy).toHaveBeenCalledTimes(2);
-
-		addSpy.mockRestore();
-		removeSpy.mockRestore();
 	});
 
 	it('should bind any events passed as 3rd parameter', async () => {
@@ -53,9 +56,6 @@ describe('useClickOutside', () => {
 		await unmount();
 		expect(addSpy).toHaveBeenCalledTimes(1);
 		expect(removeSpy).toHaveBeenCalledTimes(1);
-
-		addSpy.mockRestore();
-		removeSpy.mockRestore();
 	});
 
 	it('should invoke callback if event target is not a child of target', async () => {

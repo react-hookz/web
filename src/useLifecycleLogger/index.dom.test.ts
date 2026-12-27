@@ -1,19 +1,10 @@
 import {renderHook} from '@ver0/react-hooks-testing';
-import {afterAll, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {describe, expect, it, vi} from 'vite-plus/test';
 import {useLifecycleLogger} from '../index.js';
 
 describe('useLifecycleLogger', () => {
-	const logSpy = vi.spyOn(console, 'log');
-
-	afterAll(() => {
-		logSpy.mockRestore();
-	});
-
-	beforeEach(() => {
-		logSpy.mockReset();
-	});
-
 	it('should log whole component lifecycle', async () => {
+		const logSpy = vi.spyOn(console, 'log').mockReturnValue();
 		const {unmount, rerender} = await renderHook(
 			({deps}) => {
 				useLifecycleLogger('TestComponent', deps);

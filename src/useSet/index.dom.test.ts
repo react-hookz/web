@@ -44,8 +44,6 @@ describe('useSet', () => {
 
 		value = expectResultValue(result);
 		expect(value[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 
 	it('`clear` should invoke original method and rerender component', async () => {
@@ -56,12 +54,11 @@ describe('useSet', () => {
 
 		await act(async () => {
 			value[1].clear();
+			expect(spy.mock.contexts).toContain(value[1]);
 		});
 
 		value = expectResultValue(result);
 		expect(value[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 
 	it('`delete` should invoke original method and rerender component', async () => {
@@ -77,7 +74,5 @@ describe('useSet', () => {
 
 		value = expectResultValue(result);
 		expect(value[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 });

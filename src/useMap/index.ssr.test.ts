@@ -49,8 +49,6 @@ describe('useMap', () => {
 		});
 
 		expect(value[0]).toBe(1);
-
-		spy.mockRestore();
 	});
 
 	it('`clear` should invoke original method and not rerender component', async () => {
@@ -61,11 +59,10 @@ describe('useMap', () => {
 
 		await act(async () => {
 			value[1].clear();
+			expect(spy.mock.contexts).toContain(value[1]);
 		});
 
 		expect(value[0]).toBe(1);
-
-		spy.mockRestore();
 	});
 
 	it('`delete` should invoke original method and not rerender component', async () => {
@@ -80,7 +77,5 @@ describe('useMap', () => {
 		});
 
 		expect(value[0]).toBe(1);
-
-		spy.mockRestore();
 	});
 });

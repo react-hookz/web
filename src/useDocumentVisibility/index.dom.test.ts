@@ -1,5 +1,5 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {describe, expect, it} from 'vite-plus/test';
+import {describe, expect, it, vi} from 'vite-plus/test';
 import {useDocumentVisibility} from '../index.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
@@ -9,26 +9,17 @@ describe('useDocumentVisibility', () => {
 	});
 
 	it('should return current visibility state if initializing with value', async () => {
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'hidden',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 		const hook1 = await renderHook(() => useDocumentVisibility());
 		expect(hook1.result.value).toBe(false);
 
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'visible',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
 		const hook2 = await renderHook(() => useDocumentVisibility(true));
 		expect(hook2.result.value).toBe(true);
 	});
 
 	it('should return undefined on first render and set state on effects stage if not initializing with value', async () => {
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'hidden',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 
 		{
 			const {result} = await renderHook(() => useDocumentVisibility(false));
@@ -37,10 +28,7 @@ describe('useDocumentVisibility', () => {
 			expect(expectResultValue(result.all[0])).toBe(undefined);
 		}
 
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'visible',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
 
 		{
 			const {result} = await renderHook(() => useDocumentVisibility(false));
@@ -51,19 +39,13 @@ describe('useDocumentVisibility', () => {
 	});
 
 	it('should update state on visibilitychange event', async () => {
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'hidden',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 
 		const {result} = await renderHook(() => useDocumentVisibility());
 
 		expect(result.value).toBe(false);
 
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			value: 'visible',
-		});
+		vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
 
 		await act(async () => {
 			document.dispatchEvent(new Event('visibilitychange'));

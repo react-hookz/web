@@ -1,15 +1,11 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
 import {useState} from 'react';
-import {beforeEach, describe, expect, it} from 'vite-plus/test';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
 import {useWindowSize} from '../index.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
-const triggerResize = async (dimension: 'width' | 'height', value: number) => {
-	if (dimension === 'width') {
-		window.innerWidth = value;
-	} else if (dimension === 'height') {
-		window.innerHeight = value;
-	}
+const triggerResize = async (dimension: 'innerWidth' | 'innerHeight', value: number) => {
+	vi.stubGlobal(dimension, value);
 
 	await act(async () => {
 		globalThis.dispatchEvent(new Event('resize'));
@@ -18,8 +14,8 @@ const triggerResize = async (dimension: 'width' | 'height', value: number) => {
 
 describe('useWindowSize', () => {
 	beforeEach(() => {
-		window.innerWidth = 100;
-		window.innerHeight = 100;
+		vi.stubGlobal('innerWidth', 100);
+		vi.stubGlobal('innerHeight', 100);
 	});
 
 	it('should be defined', async () => {
@@ -40,13 +36,13 @@ describe('useWindowSize', () => {
 		expect(value.height).toBe(100);
 		expect(result.all.length).toBe(1);
 
-		await triggerResize('width', 200);
+		await triggerResize('innerWidth', 200);
 		const value2 = expectResultValue(result);
 		expect(value2.width).toBe(200);
 		expect(value2.height).toBe(100);
 		expect(result.all.length).toBe(2);
 
-		await triggerResize('height', 200);
+		await triggerResize('innerHeight', 200);
 		const value3 = expectResultValue(result);
 		expect(value3.width).toBe(200);
 		expect(value3.height).toBe(200);

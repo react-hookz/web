@@ -106,16 +106,12 @@ describe.each(['localStorage', 'sessionStorage'] as const)('useStorageValue sequ
 		const {set} = expectResultValue(result);
 		await act(async () => {
 			set(5);
-			const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+			vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
 				throw new Error('Storage write failed');
 			});
-			try {
-				expect(() => {
-					set(100);
-				}).toThrow('Storage write failed');
-			} finally {
-				write.mockRestore();
-			}
+			expect(() => {
+				set(100);
+			}).toThrow('Storage write failed');
 			set((previous) => (previous ?? 0) + 1);
 		});
 		expect(expectResultValue(result).value).toBe(6);

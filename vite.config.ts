@@ -49,6 +49,8 @@ const repoOverrides: OxlintConfig = {
 
 export default defineConfig({
 	test: {
+		restoreMocks: true,
+		unstubGlobals: true,
 		dir: './src',
 		setupFiles: ['./src/util/testing/setup/react-hooks.test.ts'],
 		passWithNoTests: true,

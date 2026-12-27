@@ -1,14 +1,10 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {describe, expect, it} from 'vite-plus/test';
 import {useMediaQuery} from '../index.js';
 import {mediaQueries} from '../util/testing/fakes/media-queries.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useMediaQuery', () => {
-	beforeEach(() => {
-		vi.mocked(matchMedia).mockClear();
-	});
-
 	it('should be defined', async () => {
 		expect(useMediaQuery).toBeDefined();
 	});

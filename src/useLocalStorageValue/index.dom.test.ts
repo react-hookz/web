@@ -1,5 +1,5 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {afterEach, describe, expect, it, vi} from 'vite-plus/test';
+import {describe, expect, it, vi} from 'vite-plus/test';
 import {useLocalStorageValue} from '../index.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
@@ -23,10 +23,6 @@ describe('useLocalStorageValue', () => {
 			vi.resetModules();
 			return import('./index.js');
 		};
-
-		afterEach(() => {
-			vi.restoreAllMocks();
-		});
 
 		it('should yield the default value', async () => {
 			const module = await importHook();
