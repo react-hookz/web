@@ -40,6 +40,7 @@ describe('useIntersectionObserver', () => {
 		const [observer] = intersectionObservers.observing(div1);
 		expect(observer).toBeDefined();
 		expect(intersectionObservers.observing(div2)[0]).toBe(observer);
+		expect(intersectionObservers.observing(div3)).toHaveLength(1);
 		expect(intersectionObservers.observing(div3)[0]).not.toBe(observer);
 	});
 
