@@ -1,6 +1,7 @@
-import {renderHook} from '@ver0/react-hooks-testing';
-import {describe, expect, it} from 'vite-plus/test';
+import {act, renderHook} from '@ver0/react-hooks-testing';
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test';
 import {useLocalStorageValue} from '../index.js';
+import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useLocalStorageValue', () => {
 	it('should be defined', async () => {
@@ -12,5 +13,47 @@ describe('useLocalStorageValue', () => {
 			useLocalStorageValue('foo');
 		});
 		expect(result.error).toBeUndefined();
+	});
+
+	describe('if the browser blocks the storage', () => {
+		const importHook = async () => {
+			vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+				throw new DOMException('Access is denied', 'SecurityError');
+			});
+			vi.resetModules();
+			return import('./index.js');
+		};
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('should yield the default value', async () => {
+			const module = await importHook();
+			const {result} = await renderHook(() => module.useLocalStorageValue('foo', {defaultValue: 'bar'}));
+
+			expect(expectResultValue(result.all[0]).value).toBe('bar');
+		});
+
+		it('should yield the default value after mount in case `initializeWithValue` option is set to false', async () => {
+			const module = await importHook();
+			const {result} = await renderHook(() =>
+				module.useLocalStorageValue('foo', {defaultValue: 'bar', initializeWithValue: false}),
+			);
+
+			expect(expectResultValue(result.all[0]).value).toBe(undefined);
+			expect(expectResultValue(result).value).toBe('bar');
+		});
+
+		it('should not change the value on .set() call', async () => {
+			const module = await importHook();
+			const {result} = await renderHook(() => module.useLocalStorageValue('foo', {defaultValue: 'bar'}));
+
+			await act(async () => {
+				expectResultValue(result).set('baz');
+			});
+
+			expect(expectResultValue(result).value).toBe('bar');
+		});
 	});
 });

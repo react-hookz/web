@@ -4,6 +4,19 @@ export const noop = (): void => {
 	/* noop */
 };
 
+/**
+ * Takes the place of `localStorage` or `sessionStorage` on the server, and in a browser that blocks
+ * them.
+ */
+export const emptyStorage: Storage = {
+	length: 0,
+	clear: noop,
+	getItem: () => null,
+	key: () => null,
+	removeItem: noop,
+	setItem: noop,
+};
+
 export const isBrowser: boolean =
 	typeof globalThis !== 'undefined' && typeof navigator !== 'undefined' && typeof document !== 'undefined';
 
