@@ -4,16 +4,8 @@ import {useRafState} from '../index.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useRafState', () => {
-	const raf = globalThis.requestAnimationFrame;
-	const caf = globalThis.cancelAnimationFrame;
-
 	beforeAll(() => {
 		vi.useFakeTimers();
-
-		globalThis.requestAnimationFrame = (cb) => setTimeout(cb);
-		globalThis.cancelAnimationFrame = (cb) => {
-			clearTimeout(cb);
-		};
 	});
 
 	afterEach(() => {
@@ -22,9 +14,6 @@ describe('useRafState', () => {
 
 	afterAll(() => {
 		vi.useRealTimers();
-
-		globalThis.requestAnimationFrame = raf;
-		globalThis.cancelAnimationFrame = caf;
 	});
 
 	it('should be defined', async () => {

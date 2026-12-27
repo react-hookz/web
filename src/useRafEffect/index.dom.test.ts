@@ -3,16 +3,8 @@ import {afterAll, afterEach, beforeAll, describe, expect, it, vi} from 'vite-plu
 import {useRafEffect} from '../index.js';
 
 describe('useRafEffect', () => {
-	const raf = globalThis.requestAnimationFrame;
-	const caf = globalThis.cancelAnimationFrame;
-
 	beforeAll(() => {
 		vi.useFakeTimers();
-
-		globalThis.requestAnimationFrame = (cb) => setTimeout(cb);
-		globalThis.cancelAnimationFrame = (cb) => {
-			clearTimeout(cb);
-		};
 	});
 
 	afterEach(() => {
@@ -21,9 +13,6 @@ describe('useRafEffect', () => {
 
 	afterAll(() => {
 		vi.useRealTimers();
-
-		globalThis.requestAnimationFrame = raf;
-		globalThis.cancelAnimationFrame = caf;
 	});
 
 	it('should be defined', async () => {
