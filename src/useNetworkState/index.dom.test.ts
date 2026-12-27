@@ -77,6 +77,7 @@ describe('useNetworkState', () => {
 
 		expect(expectResultValue(result)).toMatchObject({
 			online: true,
+			previous: undefined,
 			downlink: 10,
 			effectiveType: '2g',
 			saveData: true,
