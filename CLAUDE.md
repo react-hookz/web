@@ -23,7 +23,10 @@ repository-wide rules.
 
 - One directory per hook, `src/<useHook>/index.ts`, named export with JSDoc, no default export.
 - Export every custom parameter and return type alongside the hook. No `I`/`T` prefixes.
-- Re-export from `src/index.ts` under its category comment, and add an entry to the README hook list.
+- Re-export from `src/index.ts` under its category comment, and add an entry to the README hook list. Two exceptions:
+  - `useCookieValue` stays out of `src/index.ts`, because its `js-cookie` peer is optional and a re-export breaks builds
+    without it.
+  - `useStorageValue` stays out of both. It is the internal base of `useLocalStorageValue` and `useSessionStorageValue`.
 - Import sibling hooks by path with extension: `import {useToggle} from '../useToggle/index.js'`, never from `'..'`.
 - Guard browser APIs with `isBrowser` from `../util/const.js`. A hook must not throw when rendered on the server.
 - No fallbacks for legacy browser APIs — vendor prefixes, `addListener`/`removeListener`, existence guards on standard
