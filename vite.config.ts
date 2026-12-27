@@ -64,6 +64,7 @@ export default defineConfig({
 					name: 'DOM',
 					include: ['**/*.dom.test.ts'],
 					environment: 'jsdom',
+					setupFiles: ['./src/util/testing/setup/browser-apis.test.ts'],
 				},
 			},
 			{
