@@ -1,11 +1,11 @@
 import {vi} from 'vite-plus/test';
+import {CountableEventTarget} from './countable-event-target.js';
 
 const matching = new Set<string>();
 const lists: FakeMediaQueryList[] = [];
 
-class FakeMediaQueryList extends EventTarget {
+class FakeMediaQueryList extends CountableEventTarget {
 	readonly media: string;
-	readonly listeners = new Set<EventListenerOrEventListenerObject>();
 
 	constructor(query: string) {
 		super();
@@ -14,22 +14,6 @@ class FakeMediaQueryList extends EventTarget {
 
 	get matches(): boolean {
 		return matching.has(this.media);
-	}
-
-	override addEventListener(...args: Parameters<EventTarget['addEventListener']>): void {
-		super.addEventListener(...args);
-
-		if (args[1]) {
-			this.listeners.add(args[1]);
-		}
-	}
-
-	override removeEventListener(...args: Parameters<EventTarget['removeEventListener']>): void {
-		super.removeEventListener(...args);
-
-		if (args[1]) {
-			this.listeners.delete(args[1]);
-		}
 	}
 }
 
@@ -52,7 +36,7 @@ export const mediaQueries = {
 	},
 
 	listenerCount(query: string): number {
-		return lists.filter((list) => list.media === query).reduce((count, list) => count + list.listeners.size, 0);
+		return lists.filter((list) => list.media === query).reduce((count, list) => count + list.listenerCount, 0);
 	},
 
 	reset(): void {
