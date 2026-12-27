@@ -12,7 +12,7 @@ repository-wide rules.
 
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
 - Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Two projects split by
-  filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
+  filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node. Tests in a file with any other name never run.
 - `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together: the
   `.yarnrc.yml` catalog pins all four, and `resolutions` also pins `vite` and `vitest`. Upgrade them only with
   `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries that the migration adds: they
@@ -48,8 +48,13 @@ repository-wide rules.
 **Tests:**
 
 - Every hook needs both files; SSR tests cover at least `'should be defined'` and `'should render'`.
-- Assertions on hook output go through the helpers in `src/util/testing/test-helpers.js` — `expectResultValue`,
-  `expectCallArgs`, `expectCallResult` — which assert presence instead of asserting types away.
+- Assertions on hook output go through the helpers in `src/util/testing/test-helpers.ts` — `expectResultValue` and
+  `expectCallArgs` — which assert presence instead of asserting types away.
+- Browser APIs that jsdom lacks or cannot change are faked in `src/util/testing/fakes/`. The setup file
+  `src/util/testing/setup/browser-apis.test.ts` installs the fakes before any hook module loads. Drive a fake through
+  its exported controller, such as `network.goOffline()`, and never stub the same API in a test file.
+- For every other global or getter use `vi.stubGlobal` or `vi.spyOn`. The config restores both before each test, so
+  write no cleanup for them.
 - Aim for full coverage; where a branch is unreachable, leave a comment explaining why.
 
 **Lint config:**

@@ -65,6 +65,8 @@ All of it should pass before you change anything. If this is your first pull req
 - If you change behavior, add a test that fails without your change. `index.dom.test.ts` runs in jsdom and
   `index.ssr.test.ts` runs in Node.js.
 - In tests, read hook output through the helpers from `src/util/testing/test-helpers.ts`.
+- Browser APIs that jsdom does not have are faked for every DOM test, see `src/util/testing/fakes`. Control them from
+  the test, like `network.goOffline()`, and do not write your own stub.
 - Aim for full coverage, utility functions included. If some branch is unreachable, leave a comment why.
 
 ## Adding a hook
