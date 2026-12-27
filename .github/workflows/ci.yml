@@ -26,23 +26,17 @@ jobs:
           fetch-depth: 0
 
       # setup-vp replaces corepack + setup-node + dependency cache: it installs
-      # vp (version resolved from the vite-plus range via yarn.lock), sets up
-      # Node and the pinned yarn, and caches the yarn store.
+      # vp (version resolved from the vite-plus catalog entry in .yarnrc.yml),
+      # sets up Node and the pinned yarn, caches the yarn store and installs
+      # the dependencies.
       - name: 'Setup Vite+'
-        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
-          node-version: '24'
+          node-version: '26'
           cache: true
-          run-install: false
 
-      - name: 'Install dependencies'
-        run: vp install --frozen-lockfile
-
-      - name: 'Format check'
-        run: vp fmt --check
-
-      - name: 'Lint'
-        run: vp lint
+      - name: 'Check'
+        run: vp check
 
   build:
     name: 'Build'
@@ -54,14 +48,10 @@ jobs:
           fetch-depth: 0
 
       - name: 'Setup Vite+'
-        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
-          node-version: '24'
+          node-version: '26'
           cache: true
-          run-install: false
-
-      - name: 'Install dependencies'
-        run: vp install --frozen-lockfile
 
       - name: 'Build'
         run: vp run build
@@ -80,23 +70,19 @@ jobs:
           fetch-depth: 0
 
       - name: 'Setup Vite+'
-        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           node-version: ${{ matrix.node-version }}
           cache: true
-          run-install: false
-
-      - name: 'Install dependencies'
-        run: vp install --frozen-lockfile
 
       - name: 'Test'
         run:
-          vp test --run --coverage --reporter='github-actions' --reporter='junit'
+          vp test --coverage --reporter='github-actions' --reporter='junit'
           --outputFile='./coverage/test-report.junit.xml' --reporter=default
 
       - name: 'Upload coverage to Codecov'
         if: ${{ matrix.node-version == 'lts' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage/clover.xml
@@ -105,7 +91,7 @@ jobs:
 
       - name: 'Upload test results to Codecov'
         if: ${{ !cancelled() && matrix.node-version == 'lts' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: 'test_results'

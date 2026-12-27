@@ -5,32 +5,19 @@ browsers and during SSR. Every hook is public API: a signature change is a chang
 merging to `master` publishes automatically. Correctness under SSR and a small, honest public surface matter more than
 feature count.
 
-Language-level conventions (TypeScript, React, testing) live in `.claude/rules/` and load per file type. This file
-covers what is specific to this repository.
-
-## Structure
-
-```
-src/
-├── index.ts                # barrel; every hook and public type is re-exported here
-├── types.ts                # shared public types
-├── <useHook>/
-│   ├── index.ts            # implementation -- named export, explicit return type, JSDoc
-│   ├── index.dom.test.ts   # DOM test (vitest "DOM" project, jsdom)
-│   └── index.ssr.test.ts   # SSR test (vitest "SSR" project, node)
-└── util/                   # internals: const.ts (isBrowser), misc.ts, resolve-hook-state.ts
-    └── testing/            # test-only helpers, excluded from the build
-dist/                       # tsc output, published as-is -- never edit
-vite.config.ts              # test, lint and format config, all three
-```
+React hook conventions live in `.claude/rules/react.md` and load with any `src/**/*.ts` file. This file covers the
+repository-wide rules.
 
 ## Stack
 
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
-- oxlint with `@ver0/oxlint-config` presets plus `oxlint-tsgolint` type-aware rules; oxfmt for formatting.
-- TypeScript 7 native compiler builds `dist` from `tsconfig.build.json`. No bundler.
-- Vitest 4, two projects split by filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
-- yarn 4 via corepack, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
+- Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Two projects split by
+  filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node.
+- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together: the
+  `.yarnrc.yml` catalog pins all four, and `resolutions` also pins `vite` and `vitest`. Upgrade them only with
+  `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries that the migration adds: they
+  exempt the toolchain from the release-age gate.
+- yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
   `corepack enable`, no `actions/setup-node` and no direct `yarn` call belongs in a workflow.
@@ -39,9 +26,12 @@ vite.config.ts              # test, lint and format config, all three
 
 **Hooks:**
 
-- One directory per hook, `src/<useHook>/index.ts`, named export, no default export.
+- One directory per hook, `src/<useHook>/index.ts`, named export with JSDoc, no default export.
 - Export every custom parameter and return type alongside the hook. No `I`/`T` prefixes.
-- Re-export from `src/index.ts` under its category comment, and add an entry to the README hook list.
+- Re-export from `src/index.ts` under its category comment, and add an entry to the README hook list. Two exceptions:
+  - `useCookieValue` stays out of `src/index.ts`, because its `js-cookie` peer is optional and a re-export breaks builds
+    without it.
+  - `useStorageValue` stays out of both. It is the internal base of `useLocalStorageValue` and `useSessionStorageValue`.
 - Import sibling hooks by path with extension: `import {useToggle} from '../useToggle/index.js'`, never from `'..'`.
 - Guard browser APIs with `isBrowser` from `../util/const.js`. A hook must not throw when rendered on the server.
 - No fallbacks for legacy browser APIs — vendor prefixes, `addListener`/`removeListener`, existence guards on standard
@@ -77,13 +67,12 @@ vite.config.ts              # test, lint and format config, all three
 
 ## Verification
 
-- `vp fmt --write` — oxfmt; `vp fmt --check` is what CI runs.
-- `vp lint` — oxlint plus full tsc diagnostics (`lint.options.typeCheck`), so this also type-checks test files, which
-  `tsconfig.build.json` excludes.
-- `vp test --run` — full suite; `vp test --run --coverage` for coverage.
+- `vp check` — format check, oxlint and type checks in one pass; this is what CI's Lint job runs. `vp fmt` writes the
+  formatting.
+- `vp lint` — oxlint plus full type-check diagnostics from tsrs (`lint.options.typeCheck`), so this also type-checks
+  test files, which `tsconfig.build.json` excludes.
+- `vp test` — full suite, one run; `vp test --coverage` for coverage.
 - `tsc --project ./tsconfig.build.json` — the build; `isolatedDeclarations` violations surface only here.
-
-CI runs Lint, Build and Test (Node LTS) on every PR and master push.
 
 ## Critical Constraints
 

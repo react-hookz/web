@@ -32,7 +32,7 @@ const storageEventHandler = (evt: StorageEvent) => {
 		return;
 	}
 
-	if (evt.storageArea && evt.key !== null && evt.key !== '' && evt.newValue !== null && evt.newValue !== '') {
+	if (evt.storageArea && evt.key !== null && evt.key !== '') {
 		invokeStorageKeyListeners(evt.storageArea, evt.key, evt.newValue);
 	}
 };

@@ -1,5 +1,5 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {describe, expect, it, vi} from 'vitest';
+import {describe, expect, it, vi} from 'vite-plus/test';
 import {expectCallArgs, expectResultValue} from '../util/testing/test-helpers.js';
 import {newStorage} from './misc.test.js';
 import {useStorageValue} from './index.js';
@@ -296,6 +296,25 @@ describe('useStorageValue', () => {
 			value = expectResultValue(result);
 			expect(value.value).toBe('foo');
 			globalThis.localStorage.removeItem('foo');
+		});
+
+		it('should reset state if tracked key is removed', async () => {
+			globalThis.localStorage.setItem('foo', '"bar"');
+			const {result} = await renderHook(() =>
+				useStorageValue<string>(globalThis.localStorage, 'foo', {defaultValue: 'default value'}),
+			);
+			let value = expectResultValue(result);
+			expect(value.value).toBe('bar');
+
+			await act(async () => {
+				globalThis.dispatchEvent(
+					new StorageEvent('storage', {key: 'foo', storageArea: globalThis.localStorage, newValue: null}),
+				);
+			});
+
+			value = expectResultValue(result);
+			globalThis.localStorage.removeItem('foo');
+			expect(value.value).toBe('default value');
 		});
 
 		it('should not update data on event storage or key mismatch', async () => {

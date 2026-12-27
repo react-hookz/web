@@ -26,6 +26,12 @@ updates:
     commit-message:
       prefix: 'fix(deps)'
       prefix-development: 'chore(deps)'
+    # constraint: each vite-plus release works with one version of the others; `vp migrate` upgrades them together
+    ignore:
+      - dependency-name: 'vite'
+      - dependency-name: 'vite-plus'
+      - dependency-name: 'vitest'
+      - dependency-name: '@vitest/coverage-v8'
     groups:
       dev-dependencies:
         dependency-type: development
