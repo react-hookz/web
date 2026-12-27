@@ -14,7 +14,7 @@ For a new hook, describe a real use case and why the existing hooks do not cover
 
 <!--
 How does this change solve the problem? If it changes behavior, include tests that fail without it.
-For a new hook, follow https://github.com/react-hookz/web/blob/master/CONTRIBUTING.md#development
+For a new hook, follow https://github.com/react-hookz/web/blob/master/CONTRIBUTING.md#adding-a-hook
 -->
 
 ## Breaking changes
