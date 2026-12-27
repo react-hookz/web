@@ -1,105 +1,57 @@
 ---
 paths:
-  - "**/*.jsx"
-  - "**/*.tsx"
+  - "src/**/*.ts"
 ---
 
-# React Conventions
+# React Hook Conventions
 
-Components are pure functions. State is minimal. Effects are escape hatches — before reaching for `useEffect`, verify
-you actually need it. Rules target React 19. Testing conventions in [react-testing.md](react-testing.md) (loads for
-`*.test.tsx`/`*.spec.tsx`).
+This package is a library of hooks: no components, no JSX. It supports React 16.8 and later. General React advice is
+written for applications on the current React and is wrong here in several places; where it disagrees with this file,
+follow this file.
 
-## Component Design
+## React APIs
 
-- Break UI into a hierarchy where each component does one thing; build static (props-only) first; then find minimal
-  state — if it's passed from a parent, never changes, or can be computed, it is not state; put state in the closest
-  common parent of everything that renders from it; children update it through callbacks.
-- Purity: same props + state = same JSX. Never mutate props, state, or anything declared before the render. Local
-  mutation within a render is fine; event handlers don't need to be pure.
-- One component per file; co-located small helpers acceptable until reused. Function declarations for components.
-  Never `React.FC` — implicit `children`, breaks generics; use `function Button(props: ButtonProps)`.
-- Every component with props gets a dedicated named type (`ButtonProps`) — never inline prop types in the signature.
-  Type events explicitly when needed (`React.ChangeEvent<HTMLInputElement>`).
+- Import only hooks that React 16.8 exports, such as `useState`, `useRef`, `useEffect`, `useMemo`, `useCallback`, and
+  `useReducer`. Never `useSyncExternalStore`, `useId`, `useTransition`, `useEffectEvent`, `use`, or any other later
+  addition. It fails for consumers on an older React, and nothing here catches it, because the tests and the type check
+  run against React 19.
+- Reach `useLayoutEffect` only through `useIsomorphicLayoutEffect`; the direct call warns during SSR on older React.
 
-## Component Body Organization
+## Latest Values and Stable Identities
 
-Logic in the body, declarative JSX in the return.
+- Read the latest callback or option inside an effect, a timer, or a returned function through `useSyncedRef`. It
+  updates during render, so the reader never sees a stale value. Do not add the callback to the deps instead: callers
+  pass inline functions, and the effect would re-run on every render.
+- A returned function keeps its identity across renders. Wrap it in `useCallback` or `useMemo` with `[]` and read
+  what changes through a ref. When the hook takes `deps` from the caller, identity follows those deps, as in
+  `useDebouncedCallback`.
+- Memoize a returned object on the state it carries, as `useStorageValue` does.
 
-- Group all event handlers in a single `handle` object (`handle.submit()`, `onChange={handle.inputChange}`). Never
-  inline handler logic in JSX.
-- Compute derived JSX and element arrays in the body; `.map()` inside the return statement is discouraged —
-  build the array first, reference it in JSX.
-- Inline conditionals (`{isVisible && <X />}`) only when simple; multi-branch or complex conditions are computed in
-  the body.
+## Dependency Lists
 
-## JSX
+- Suppress `react-hooks/exhaustive-deps` on the line only in these cases: the omitted value is a ref or a stable
+  function, the effect runs once by contract (`useMountEffect`), or the caller supplies the list (`useUpdateEffect`).
+- In every other case a missing dependency is a bug: add it, or read the value through `useSyncedRef`.
 
-- Self-closing tags without children; boolean attributes bare (`disabled`, not `disabled={true}`); fragments over
-  wrapper divs.
-- `count && <List />` renders `0` — use `count > 0 &&` or a ternary.
-- `key` on every list item: stable unique IDs, never array index when items can reorder. `key` also resets component
-  state when the entity changes (`<Profile key={userId} />`) — cleaner than an Effect.
-- Spread props sparingly — explicit props over `{...props}`. No side effects during render.
+## Effects and Subscriptions
 
-## Composition
+- One effect per external system, and every subscription returns its cleanup.
+- Hooks that observe the same browser source share one native listener or observer through a module-level registry
+  (`useMediaQuery`, `useStorageValue`, `useResizeObserver`). The last subscriber to leave releases it.
 
-- Props down, events up. Composition over configuration — pass JSX as `children`/render props instead of stacking
-  boolean flags. A stateful wrapper's unchanged `children` skip re-rendering.
-- Compound components (shared context between sub-components) for tabs, menus, accordions. Controlled when a parent
-  coordinates siblings; uncontrolled for isolated UI.
-- Refs: `ref` is a regular prop — never `forwardRef` (deprecated). Ref callbacks may return a cleanup; use block
-  bodies, not implicit returns.
+## First Render
 
-## Hooks
+- A hook that reads a browser value on mount takes `initializeWithValue`, `true` by default. With `false` it returns
+  `undefined` on the first render and reads the value in an effect, so that hydration matches the server output.
 
-- Top level only — never in conditions, loops, or nested functions. Exception: `use()` may be called conditionally —
-  prefer `use(Ctx)` over `useContext(Ctx)`.
-- Exhaustive deps always — the linter is right; if a dependency causes unwanted re-runs, restructure, don't suppress.
-- One Effect per concern; separate Effects for separate external systems.
-- Custom hooks share stateful logic, not state — each call is independent. `use` prefix only for functions that call
-  hooks. Name by use case (`useOnlineStatus`), not lifecycle (`useMount`). Don't wrap a lone `useState` in a hook.
-  Return: single value directly; value+setter as `[value, setValue] as const`; several related values as an object.
-- External stores: `useSyncExternalStore` over manual Effect + state.
+## API Shape
 
-## Effects Are Escape Hatches
+- Lifecycle names such as `useMountEffect` and `useUnmountEffect` are part of the public API. The advice against
+  lifecycle-named hooks does not apply here.
+- Return a single value directly, and a value with its controls as a tuple, as `useList` and `useCookieValue` do. The
+  explicit return type fixes the tuple, so `as const` is not needed.
 
-Effects synchronize with external systems only — browser events, WebSockets, third-party widgets, non-React DOM,
-prop/state-dependent fetching (with cleanup).
+## Tests
 
-You do NOT need an Effect to: transform data for rendering (compute in render), handle user events (event handler),
-reset or adjust state on prop change (`key` or compute), notify the parent (call the callback in the handler), share
-logic between handlers (extract a function), or chain state updates (compute everything in one handler).
-
-Every subscribing Effect returns a cleanup. Fetching in an Effect uses an `ignore` flag against races — but prefer
-react-query (already used in this repo's frontends) over raw fetch Effects.
-
-## State Management
-
-- Placement chain: local `useState` → lift to common parent → composition (restructure to pass `children`) → Context
-  → external library. Context is not the first fix for prop drilling.
-- Server cache (API data) is not UI state: react-query/SWR — never hand-rolled `useState` + `useEffect` caching. UI
-  state (modal open, form input, selected tab) stays in `useState`/`useReducer`/Context.
-- `useState`: don't store what you can compute; colocate; updater function when next depends on previous
-  (`setCount(c => c + 1)`); lazy init for expensive values (`useState(() => build())`).
-- `useReducer` when many handlers touch the same state or transitions are non-trivial. Reducers are pure; actions
-  describe what happened (`'added_task'`, not `'set_tasks'`), one action per user interaction; `default` case throws;
-  `as const` on action types.
-- Context: consumption always wrapped in a custom hook that throws outside the provider. Keep providers close to
-  usage; split logically (data vs dispatch contexts so dispatch-only consumers don't re-render). `<Context value>`
-  directly, not `<Context.Provider value>`.
-- Actions: `useActionState` for form submissions/mutations (pending, errors, queuing built in); return
-  error states instead of throwing; `useOptimistic` for instant feedback; `useFormStatus` only from a component
-  rendered inside the `<form>`.
-
-## Performance
-
-- Decision tree: no perceptible lag → don't optimize. Slow render → profile and fix the computation. Unnecessary
-  re-renders → restructure first (push state down, lift content up). Only then memoize. Fix the slow render before
-  the re-render.
-- `memo` when a component re-renders often with identical props and that's expensive; `useMemo` for genuinely
-  expensive computation or reference stability into memoized children; `useCallback` for callbacks into memoized
-  children, custom hook returns, and Effect deps. If a project enables React Compiler, stop memoizing manually but
-  leave existing memoization in place.
-- Import from concrete files, not barrels. `lazy(() => import('./Chart'))` + `<Suspense>` for heavy components.
-  Independent fetches through `Promise.all`, never sequential awaits.
+- Render through `renderHook` from `@ver0/react-hooks-testing`, or `renderHookServer` in an SSR test. Await it, and
+  await `act`. Testing Library is not a dependency.
