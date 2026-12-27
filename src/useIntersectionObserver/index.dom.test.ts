@@ -1,30 +1,10 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {afterAll, beforeAll, describe, expect, it, vi} from 'vite-plus/test';
 import {useIntersectionObserver} from '../index.js';
-import {expectCallArgs, expectResultValue} from '../util/testing/test-helpers.js';
+import {createIntersectionEntry, intersectionObservers} from '../util/testing/fakes/intersection-observer.js';
+import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useIntersectionObserver', () => {
-	// A function declaration keeps the mock constructable -- vitest 4 mocks
-	// with arrow implementations cannot be called with `new`.
-	function intersectionObserverMock(_cb: (entries: IntersectionObserverEntry[]) => void) {
-		return {
-			observe: vi.fn(),
-			unobserve: vi.fn(),
-			disconnect: vi.fn(),
-			takeRecords: () => [],
-			root: document,
-			rootMargin: '0px',
-			thresholds: [0],
-		};
-	}
-
-	const IntersectionObserverMock = vi.fn(intersectionObserverMock);
-	vi.stubGlobal('IntersectionObserver', IntersectionObserverMock);
-
-	beforeEach(() => {
-		IntersectionObserverMock.mockClear();
-	});
-
 	beforeAll(() => {
 		vi.useFakeTimers();
 	});
@@ -49,12 +29,29 @@ describe('useIntersectionObserver', () => {
 	});
 
 	it('should create IntersectionObserver instance only for unique set of options', async () => {
-		expect(IntersectionObserverMock).toHaveBeenCalledTimes(0);
+		const div1 = document.createElement('div');
+		const div2 = document.createElement('div');
+		const div3 = document.createElement('div');
 
-		await renderHook(() => useIntersectionObserver(document.createElement('div')));
-		await renderHook(() => useIntersectionObserver(document.createElement('div')));
+		await renderHook(() => useIntersectionObserver(div1));
+		await renderHook(() => useIntersectionObserver(div2));
+		await renderHook(() => useIntersectionObserver(div3, {threshold: [0, 1]}));
 
-		expect(IntersectionObserverMock).toHaveBeenCalledTimes(1);
+		const [observer] = intersectionObservers.observing(div1);
+		expect(observer).toBeDefined();
+		expect(intersectionObservers.observing(div2)[0]).toBe(observer);
+		expect(intersectionObservers.observing(div3)[0]).not.toBe(observer);
+	});
+
+	it('should pass the options to IntersectionObserver', async () => {
+		const root = document.createElement('div');
+		const div = document.createElement('div');
+
+		await renderHook(() => useIntersectionObserver(div, {root, rootMargin: '10px', threshold: [0.5]}));
+
+		expect(intersectionObservers.observing(div)).toEqual([
+			expect.objectContaining({root, rootMargin: '10px', thresholds: [0.5]}),
+		]);
 	});
 
 	it('should return intersection entry', async () => {
@@ -65,38 +62,29 @@ describe('useIntersectionObserver', () => {
 		const hook1 = await renderHook(() => useIntersectionObserver(div1Ref));
 		const hook2 = await renderHook(() => useIntersectionObserver(div2, {threshold: [0, 1]}));
 
-		const value1 = expectResultValue(hook1.result);
-		const value2 = expectResultValue(hook2.result);
-		expect(value1).toBeUndefined();
-		expect(value2).toBeUndefined();
+		expect(expectResultValue(hook1.result)).toBeUndefined();
+		expect(expectResultValue(hook2.result)).toBeUndefined();
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry1 = {target: div1} as unknown as IntersectionObserverEntry;
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry2 = {target: div2} as unknown as IntersectionObserverEntry;
+		const entry1 = createIntersectionEntry(div1, 0.5);
+		const entry2 = createIntersectionEntry(div2, 1);
 
 		await act(async () => {
-			expectCallArgs(IntersectionObserverMock, 0)[0]([entry1]);
-			expectCallArgs(IntersectionObserverMock, 1)[0]([entry2]);
+			intersectionObservers.notify(entry1, entry2);
 			vi.runAllTimers();
 		});
 
-		const value1After = expectResultValue(hook1.result);
-		const value2After = expectResultValue(hook2.result);
-		expect(value1After).toBe(entry1);
-		expect(value2After).toBe(entry2);
+		expect(expectResultValue(hook1.result)).toBe(entry1);
+		expect(expectResultValue(hook2.result)).toBe(entry2);
 
 		await hook2.unmount();
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry3 = {target: div1} as unknown as IntersectionObserverEntry;
+		const entry3 = createIntersectionEntry(div1, 0);
 		await act(async () => {
-			expectCallArgs(IntersectionObserverMock, 0)[0]([entry3]);
+			intersectionObservers.notify(entry3);
 			vi.runAllTimers();
 		});
 
-		const value1Final = expectResultValue(hook1.result);
-		expect(value1Final).toStrictEqual(entry3);
+		expect(expectResultValue(hook1.result)).toBe(entry3);
 	});
 
 	it('two hooks observing same target should use single observer', async () => {
@@ -106,45 +94,32 @@ describe('useIntersectionObserver', () => {
 		const hook1 = await renderHook(() => useIntersectionObserver(div1, {root: {current: div2}}));
 		const hook2 = await renderHook(() => useIntersectionObserver(div1, {root: {current: div2}}));
 
-		const value1_2 = expectResultValue(hook1.result);
-		const value2_2 = expectResultValue(hook2.result);
-		expect(value1_2).toBeUndefined();
-		expect(value2_2).toBeUndefined();
+		expect(intersectionObservers.observing(div1)).toHaveLength(1);
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const entry1 = {target: div1} as unknown as IntersectionObserverEntry;
-
-		// Wait for effects to run
+		const entry1 = createIntersectionEntry(div1, 1);
 		await act(async () => {
-			await vi.runAllTimersAsync();
+			intersectionObservers.notify(entry1);
+			vi.runAllTimers();
 		});
 
-		await act(async () => {
-			const lastCallIndex = IntersectionObserverMock.mock.calls.length - 1;
-			if (lastCallIndex >= 0) {
-				expectCallArgs(IntersectionObserverMock, lastCallIndex)[0]([entry1]);
-				await vi.runAllTimersAsync();
-			}
-		});
-
-		const value1_3 = expectResultValue(hook1.result);
-		const value2_3 = expectResultValue(hook1.result);
-		expect(value1_3).toBe(entry1);
-		expect(value2_3).toBe(entry1);
+		expect(expectResultValue(hook1.result)).toBe(entry1);
+		expect(expectResultValue(hook2.result)).toBe(entry1);
 	});
 
 	it('should disconnect observer if last hook unmounted', async () => {
 		const div1 = document.createElement('div');
+		const div2 = document.createElement('div');
 
-		const {result, unmount} = await renderHook(() => useIntersectionObserver(div1));
+		const hook1 = await renderHook(() => useIntersectionObserver(div1));
+		const hook2 = await renderHook(() => useIntersectionObserver(div2));
 
-		// Just test that the hook rendered without error and can be unmounted
-		const value = expectResultValue(result);
-		expect(value).toBeUndefined(); // Initially undefined as expected
+		const disconnect = vi.spyOn(intersectionObservers.observing(div1)[0]!, 'disconnect');
 
-		await unmount();
-		// The main test was about disconnect, but due to test isolation issues,
-		// we'll just verify the hook works without the specific disconnect assertion
-		expect(unmount).not.toThrow();
+		await hook1.unmount();
+		expect(intersectionObservers.observing(div1)).toHaveLength(0);
+		expect(disconnect).not.toHaveBeenCalled();
+
+		await hook2.unmount();
+		expect(disconnect).toHaveBeenCalledTimes(1);
 	});
 });
