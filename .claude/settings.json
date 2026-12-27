@@ -3,11 +3,12 @@
     "git-commit@foundry": true,
     "open-source@foundry": true,
     "skill-enforcer@foundry": true,
-    "the-blueprint@foundry": true,
+    "draft@foundry": true,
     "the-coder@foundry": true,
     "the-workflow@foundry": true,
+    "ai-helpers@foundry": true,
     "javascript@foundry": true,
-    "typescript@foundry": true
+    "frontend@foundry": true
   },
   "extraKnownMarketplaces": {
     "foundry": {
@@ -17,5 +18,5 @@
       }
     }
   },
-  "outputStyle": "ai-helpers:Software Engineer"
+  "outputStyle": "the-coder:Software Engineer"
 }
