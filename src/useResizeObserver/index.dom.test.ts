@@ -140,6 +140,7 @@ describe('useResizeObserver', () => {
 		const div = document.createElement('div');
 		const contentSpy = vi.fn();
 		const borderSpy = vi.fn();
+		const devicePixelSpy = vi.fn();
 
 		await renderHook(() => {
 			useResizeObserver(div, contentSpy);
@@ -147,18 +148,32 @@ describe('useResizeObserver', () => {
 		await renderHook(() => {
 			useResizeObserver(div, borderSpy, true, 'border-box');
 		});
+		await renderHook(() => {
+			useResizeObserver(div, devicePixelSpy, true, 'device-pixel-content-box');
+		});
 
 		resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}));
 		vi.advanceTimersByTime(1);
 
 		expect(contentSpy).toHaveBeenCalledTimes(1);
 		expect(borderSpy).toHaveBeenCalledTimes(1);
+		expect(devicePixelSpy).toHaveBeenCalledTimes(1);
 
 		resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}, {width: 120, height: 70}));
 		vi.advanceTimersByTime(1);
 
 		expect(contentSpy).toHaveBeenCalledTimes(1);
 		expect(borderSpy).toHaveBeenCalledTimes(2);
+		expect(devicePixelSpy).toHaveBeenCalledTimes(1);
+
+		resizeObservers.notify(
+			createResizeEntry(div, {width: 100, height: 50}, {width: 120, height: 70}, {width: 200, height: 100}),
+		);
+		vi.advanceTimersByTime(1);
+
+		expect(contentSpy).toHaveBeenCalledTimes(1);
+		expect(borderSpy).toHaveBeenCalledTimes(2);
+		expect(devicePixelSpy).toHaveBeenCalledTimes(2);
 	});
 
 	describe('disabled observer', () => {

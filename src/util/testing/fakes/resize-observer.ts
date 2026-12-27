@@ -43,13 +43,14 @@ export function createResizeEntry(
 	target: Element,
 	contentBox: Size,
 	borderBox: Size = contentBox,
+	devicePixelContentBox: Size = contentBox,
 ): ResizeObserverEntry {
 	return {
 		target,
 		contentRect: new DOMRect(0, 0, contentBox.width, contentBox.height),
 		borderBoxSize: toObserverSize(borderBox),
 		contentBoxSize: toObserverSize(contentBox),
-		devicePixelContentBoxSize: toObserverSize(contentBox),
+		devicePixelContentBoxSize: toObserverSize(devicePixelContentBox),
 	};
 }
 
