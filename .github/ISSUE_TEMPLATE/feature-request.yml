@@ -1,0 +1,35 @@
+name: 👍 Feature request
+description: Suggest a new hook or a change to an existing one
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the existing [issues](https://github.com/react-hookz/web/issues?q=is%3Aissue) and [pull requests](https://github.com/react-hookz/web/pulls) first. A new hook must be useful in many applications and not easy to compose from existing hooks.
+  - type: input
+    id: hook
+    attributes:
+      label: Hook or area
+      description: The hook to change, a name for a new one, or another part of the package.
+      placeholder: useMeasure
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What are you building, and what can't you do today?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API
+      description: Show how you would call the hook and what it returns.
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround
+      description: How do you solve this now, and why are the existing hooks not enough?
+    validations:
+      required: true
