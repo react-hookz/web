@@ -19,8 +19,9 @@ export function usePreviousDistinct<T>(value: T, predicate: Predicate = isStrict
 	const currentRef = useRef<T>(value);
 
 	useUpdateEffect(() => {
-		if (!predicate(currentRef.current, value)) {
-			setPreviousState(currentRef.current);
+		const previous = currentRef.current;
+		if (!predicate(previous, value)) {
+			setPreviousState(() => previous);
 			currentRef.current = value;
 		}
 	}, [value]);
