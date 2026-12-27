@@ -1,25 +1,12 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
 import {useMediaQuery} from '../index.js';
-import {expectCallArgs, expectCallResult, expectResultValue} from '../util/testing/test-helpers.js';
+import {mediaQueries} from '../util/testing/fakes/media-queries.js';
+import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useMediaQuery', () => {
-	const matchMediaMock = vi.fn((query: string) => ({
-		matches: false,
-		media: query,
-		onchange: null,
-		addEventListener: vi.fn(),
-		removeEventListener: vi.fn(),
-		dispatchEvent: vi.fn(),
-	}));
-
-	vi.stubGlobal('matchMedia', matchMediaMock);
-
 	beforeEach(() => {
-		matchMediaMock.mockClear();
-	});
-	afterEach(() => {
-		matchMediaMock.mockClear();
+		vi.mocked(matchMedia).mockClear();
 	});
 
 	it('should be defined', async () => {
@@ -53,20 +40,15 @@ describe('useMediaQuery', () => {
 		const {result} = await renderHook(() => useMediaQuery('max-width : 768px'));
 		expect(result.value).toBe(false);
 
-		const mockResult = expectCallResult(matchMediaMock, 0);
-		expect(mockResult.type).toEqual('return');
-		if (mockResult.type !== 'return') {
-			return;
-		}
-
-		const mql = mockResult.value;
-		mql.matches = true;
-
 		await act(async () => {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-call
-			expectCallArgs(mql.addEventListener, 0)[1]();
+			mediaQueries.set('max-width : 768px', true);
 		});
 		expect(result.value).toBe(true);
+
+		await act(async () => {
+			mediaQueries.set('max-width : 768px', false);
+		});
+		expect(result.value).toBe(false);
 	});
 
 	it('several hooks tracking same rule must listen same mql', async () => {
@@ -76,23 +58,22 @@ describe('useMediaQuery', () => {
 		expect(result1.value).toBe(false);
 		expect(result2.value).toBe(false);
 		expect(result3.value).toBe(false);
-
-		const mockResult = expectCallResult(matchMediaMock, 0);
-		expect(mockResult.type).toEqual('return');
-		if (mockResult.type !== 'return') {
-			return;
-		}
-
-		const mql = mockResult.value;
-		mql.matches = true;
+		expect(matchMedia).toHaveBeenCalledTimes(1);
+		expect(mediaQueries.listenerCount('max-width : 768px')).toBe(1);
 
 		await act(async () => {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-call
-			expectCallArgs(mql.addEventListener, 0)[1]();
+			mediaQueries.set('max-width : 768px', true);
 		});
 		expect(result1.value).toBe(true);
 		expect(result2.value).toBe(true);
 		expect(result3.value).toBe(true);
+	});
+
+	it('should share the mql when the value is read after mount', async () => {
+		await renderHook(() => useMediaQuery('max-width : 768px', {initializeWithValue: false}));
+		await renderHook(() => useMediaQuery('max-width : 768px', {initializeWithValue: false}));
+
+		expect(matchMedia).toHaveBeenCalledTimes(1);
 	});
 
 	it('should unsubscribe from previous mql when query changed', async () => {
@@ -107,20 +88,10 @@ describe('useMediaQuery', () => {
 
 		await rerender3({query: 'max-width : 760px'});
 
-		expect(matchMediaMock).toHaveBeenCalledTimes(2);
-
-		const mockResult = expectCallResult(matchMediaMock, 0);
-		expect(mockResult.type).toEqual('return');
-		if (mockResult.type !== 'return') {
-			return;
-		}
-
-		const mql = mockResult.value;
-		mql.matches = true;
+		expect(matchMedia).toHaveBeenCalledTimes(2);
 
 		await act(async () => {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-call
-			expectCallArgs(mql.addEventListener, 0)[1]();
+			mediaQueries.set('max-width : 768px', true);
 		});
 		expect(result1.value).toBe(true);
 		expect(result2.value).toBe(true);
@@ -132,19 +103,11 @@ describe('useMediaQuery', () => {
 		const {unmount: unmount2} = await renderHook(() => useMediaQuery('max-width : 768px'));
 		const {unmount: unmount3} = await renderHook(() => useMediaQuery('max-width : 768px'));
 
-		const mockResult = expectCallResult(matchMediaMock, 0);
-		expect(mockResult.type).toEqual('return');
-		if (mockResult.type !== 'return') {
-			return;
-		}
-
-		const mql = mockResult.value;
-		expect(mql.removeEventListener).not.toHaveBeenCalled();
 		await unmount3();
-		expect(mql.removeEventListener).not.toHaveBeenCalled();
+		expect(mediaQueries.listenerCount('max-width : 768px')).toBe(1);
 		await unmount2();
-		expect(mql.removeEventListener).not.toHaveBeenCalled();
+		expect(mediaQueries.listenerCount('max-width : 768px')).toBe(1);
 		await unmount1();
-		expect(mql.removeEventListener).toHaveBeenCalledTimes(1);
+		expect(mediaQueries.listenerCount('max-width : 768px')).toBe(0);
 	});
 });
