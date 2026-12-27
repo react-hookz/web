@@ -14,4 +14,24 @@ describe('useLocalStorageValue', () => {
 		});
 		expectResultValue(result);
 	});
+
+	it('should yield the default value', async () => {
+		const {result} = await renderHook(() => useLocalStorageValue('foo', {defaultValue: 'bar'}));
+
+		expect(expectResultValue(result).value).toBe('bar');
+	});
+
+	it('should yield null in case there is no default value', async () => {
+		const {result} = await renderHook(() => useLocalStorageValue('foo'));
+
+		expect(expectResultValue(result).value).toBe(null);
+	});
+
+	it('should yield undefined in case `initializeWithValue` option is set to false', async () => {
+		const {result} = await renderHook(() =>
+			useLocalStorageValue('foo', {defaultValue: 'bar', initializeWithValue: false}),
+		);
+
+		expect(expectResultValue(result).value).toBe(undefined);
+	});
 });
