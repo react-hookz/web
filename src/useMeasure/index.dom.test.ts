@@ -6,16 +6,8 @@ import {createResizeEntry, resizeObservers} from '../util/testing/fakes/resize-o
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('useMeasure', () => {
-	const raf = globalThis.requestAnimationFrame;
-	const caf = globalThis.cancelAnimationFrame;
-
 	beforeAll(() => {
 		vi.useFakeTimers();
-
-		globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 1);
-		globalThis.cancelAnimationFrame = (cb) => {
-			clearTimeout(cb);
-		};
 	});
 
 	afterEach(() => {
@@ -24,9 +16,6 @@ describe('useMeasure', () => {
 
 	afterAll(() => {
 		vi.useRealTimers();
-
-		globalThis.requestAnimationFrame = raf;
-		globalThis.cancelAnimationFrame = caf;
 	});
 
 	it('should be defined', async () => {
@@ -70,7 +59,7 @@ describe('useMeasure', () => {
 		expect(value[0]).toBeUndefined();
 
 		await act(async () => {
-			vi.advanceTimersByTime(1);
+			vi.advanceTimersToNextFrame();
 		});
 
 		value = expectResultValue(result);
@@ -93,7 +82,7 @@ describe('useMeasure', () => {
 		resizeObservers.notify(createResizeEntry(div, {width: 5, height: 3}, {width: 9, height: 7}));
 
 		await act(async () => {
-			vi.advanceTimersByTime(1);
+			vi.advanceTimersToNextFrame();
 		});
 
 		const value = expectResultValue(result);
@@ -116,7 +105,7 @@ describe('useMeasure', () => {
 		resizeObservers.notify(createResizeEntry(div, {width: 5, height: 3}, {width: 9, height: 7}));
 
 		await act(async () => {
-			vi.advanceTimersByTime(1);
+			vi.advanceTimersToNextFrame();
 		});
 
 		expect(expectResultValue(result)[0]).toStrictEqual({width: 9, height: 7});
