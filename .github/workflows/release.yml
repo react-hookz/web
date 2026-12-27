@@ -36,7 +36,7 @@ jobs:
       - name: 'Setup Vite+'
         uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
-          node-version: '24'
+          node-version: '26'
           cache: true
 
       - name: 'Build'
