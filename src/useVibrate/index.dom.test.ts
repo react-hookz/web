@@ -1,15 +1,13 @@
 import {renderHook} from '@ver0/react-hooks-testing';
-import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test';
 import {useVibrate} from '../index.js';
 import {expectCallArgs} from '../util/testing/test-helpers.js';
 
 describe('useVibrate', () => {
-	// Use the global vibrate mock that's already set up in the test environment
-	// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-	const vibrateMock = globalThis.navigator.vibrate as ReturnType<typeof vi.fn>;
+	const vibrateMock = vi.mocked(navigator.vibrate);
 
-	beforeEach(() => {
-		vibrateMock.mockClear();
+	afterEach(() => {
+		vi.useRealTimers();
 	});
 
 	it('should be defined', async () => {
@@ -44,7 +42,7 @@ describe('useVibrate', () => {
 	it('should vibrate constantly using interval', async () => {
 		vi.useFakeTimers();
 
-		await renderHook(() => {
+		const {unmount} = await renderHook(() => {
 			useVibrate(true, 300, true);
 		});
 
@@ -62,6 +60,9 @@ describe('useVibrate', () => {
 		expect(vibrateMock).toHaveBeenCalledTimes(3);
 		expect(expectCallArgs(vibrateMock, 2)[0]).toEqual(300);
 
-		vi.useRealTimers();
+		await unmount();
+		vi.advanceTimersByTime(300);
+		expect(vibrateMock).toHaveBeenCalledTimes(4);
+		expect(vibrateMock).toHaveBeenLastCalledWith(0);
 	});
 });

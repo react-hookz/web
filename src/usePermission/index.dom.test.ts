@@ -1,37 +1,10 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {afterAll, afterEach, beforeAll, describe, expect, it, vi} from 'vite-plus/test';
+import {describe, expect, it} from 'vite-plus/test';
 import {usePermission} from '../index.js';
+import {permissions} from '../util/testing/fakes/permissions.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
 describe('usePermission', () => {
-	const querySpy = vi.fn(
-		async () =>
-			new Promise((resolve) => {
-				setTimeout(() => {
-					resolve({state: 'prompt', addEventListener() {}, removeEventListener() {}});
-				}, 1);
-			}),
-	);
-	const initialPermissions = navigator.permissions;
-
-	beforeAll(() => {
-		vi.useFakeTimers();
-
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		(globalThis.navigator.permissions as any) = {query: querySpy};
-	});
-
-	afterEach(() => {
-		vi.clearAllTimers();
-		querySpy.mockClear();
-	});
-
-	afterAll(() => {
-		vi.useRealTimers();
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		(globalThis.navigator.permissions as any) = initialPermissions;
-	});
-
 	it('should be defined', async () => {
 		expect(usePermission).toBeDefined();
 	});
@@ -41,60 +14,36 @@ describe('usePermission', () => {
 		expect(result.error).toBeUndefined();
 	});
 
-	it('should have `not-requested` state initially', async () => {
+	it('should go from `not-requested` through `requested` to the permission state', async () => {
 		const {result} = await renderHook(() => usePermission({name: 'geolocation'}));
-		expect(expectResultValue(result.all[0])).toBe('not-requested');
-	});
 
-	it('should have `requested` state initially', async () => {
-		const {result} = await renderHook(() => usePermission({name: 'geolocation'}));
-		expect(result.value).toBe('requested');
+		expect(result.all.map((render) => expectResultValue(render))).toEqual(['not-requested', 'requested', 'prompt']);
 	});
 
 	it('should request permission state from `navigator.permissions.query`', async () => {
 		await renderHook(() => usePermission({name: 'geolocation'}));
-		expect(querySpy).toHaveBeenCalledWith({name: 'geolocation'});
-	});
-
-	it('should have permission state on promise resolve', async () => {
-		const {result} = await renderHook(() => usePermission({name: 'geolocation'}));
-
-		await act(async () => {
-			vi.advanceTimersByTime(1);
-		});
-
-		expect(result.value).toBe('prompt');
+		expect(navigator.permissions.query).toHaveBeenCalledExactlyOnceWith({name: 'geolocation'});
 	});
 
 	it('should update hook state on permission state change', async () => {
-		querySpy.mockImplementation(
-			async () =>
-				new Promise((resolve) => {
-					setTimeout(() => {
-						const status = {
-							state: 'prompt',
-							addEventListener(_n: any, listener: any) {
-								status.state = 'granted';
-								// eslint-disable-next-line @typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-return
-								setTimeout(() => listener(), 1);
-							},
-							removeEventListener() {},
-						};
-
-						resolve(status);
-					}, 1);
-				}),
-		);
 		const {result} = await renderHook(() => usePermission({name: 'geolocation'}));
 
 		await act(async () => {
-			vi.advanceTimersByTime(1);
-		});
-		expect(result.value).toBe('prompt');
-
-		await act(async () => {
-			vi.advanceTimersByTime(1);
+			permissions.set('geolocation', 'granted');
 		});
 		expect(result.value).toBe('granted');
+
+		await act(async () => {
+			permissions.set('geolocation', 'denied');
+		});
+		expect(result.value).toBe('denied');
+	});
+
+	it('should stop listening on unmount', async () => {
+		const {unmount} = await renderHook(() => usePermission({name: 'geolocation'}));
+		expect(permissions.listenerCount('geolocation')).toBe(1);
+
+		await unmount();
+		expect(permissions.listenerCount('geolocation')).toBe(0);
 	});
 });
