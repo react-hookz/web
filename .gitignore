@@ -12,4 +12,5 @@ yarn-error.log
 /coverage
 /node_modules
 /dist
+/.claude/worktrees/
 /.claude/settings.local.json
