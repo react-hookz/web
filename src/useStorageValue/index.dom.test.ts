@@ -56,8 +56,6 @@ describe('useStorageValue', () => {
 		const value = expectResultValue(result);
 		expect(value.value).toBe('foo');
 		expect(JSONParseSpy).toHaveBeenCalledWith('"foo"');
-
-		JSONParseSpy.mockRestore();
 	});
 
 	it('should yield default value in case storage returned null during fetch', async () => {
@@ -80,8 +78,6 @@ describe('useStorageValue', () => {
 		const value = expectResultValue(result);
 		expect(value.value).toBe('defaultValue');
 		expect(expectCallArgs(warnSpy, 0)[0]).toBeInstanceOf(SyntaxError);
-
-		warnSpy.mockRestore();
 	});
 
 	it('should not fetch value on first render in case `initializeWithValue` options is set to false', async () => {
@@ -163,7 +159,6 @@ describe('useStorageValue', () => {
 		value = expectResultValue(result);
 		expect(value.value).toBe('bar');
 		expect(JSONStringifySpy).toHaveBeenCalledWith('bar');
-		JSONStringifySpy.mockRestore();
 	});
 
 	it('should not store null or data that cannot be processed by JSON serializer', async () => {

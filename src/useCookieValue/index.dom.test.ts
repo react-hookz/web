@@ -1,30 +1,18 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
 import Cookies from 'js-cookie';
-import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {beforeEach, describe, expect, it, vi, type MockInstance} from 'vite-plus/test';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 import {useCookieValue} from './index.js';
 
 describe('useCookieValue', () => {
-	let getSpy = vi.spyOn(Cookies, 'get');
-	let setSpy = vi.spyOn(Cookies, 'set');
-	let removeSpy = vi.spyOn(Cookies, 'remove');
+	let getSpy: MockInstance<typeof Cookies.get>;
+	let setSpy: MockInstance<typeof Cookies.set>;
+	let removeSpy: MockInstance<typeof Cookies.remove>;
 
-	beforeAll(() => {
+	beforeEach(() => {
 		getSpy = vi.spyOn(Cookies, 'get');
 		setSpy = vi.spyOn(Cookies, 'set');
 		removeSpy = vi.spyOn(Cookies, 'remove');
-	});
-
-	afterAll(() => {
-		getSpy.mockRestore();
-		setSpy.mockRestore();
-		removeSpy.mockRestore();
-	});
-
-	beforeEach(() => {
-		getSpy.mockClear();
-		setSpy.mockClear();
-		removeSpy.mockClear();
 	});
 
 	it('should be defined', async () => {

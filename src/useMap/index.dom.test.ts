@@ -50,8 +50,6 @@ describe('useMap', () => {
 
 		const updatedValue = expectResultValue(result);
 		expect(updatedValue[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 
 	it('`clear` should invoke original method and rerender component', async () => {
@@ -62,12 +60,11 @@ describe('useMap', () => {
 
 		await act(async () => {
 			initialValue[1].clear();
+			expect(spy.mock.contexts).toContain(initialValue[1]);
 		});
 
 		const updatedValue = expectResultValue(result);
 		expect(updatedValue[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 
 	it('`delete` should invoke original method and rerender component', async () => {
@@ -83,7 +80,5 @@ describe('useMap', () => {
 
 		const updatedValue = expectResultValue(result);
 		expect(updatedValue[0]).toBe(2);
-
-		spy.mockRestore();
 	});
 });
