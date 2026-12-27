@@ -62,7 +62,7 @@
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"rimraf": "^6.1.6",
-		"semantic-release": "^25.0.9",
+		"semantic-release": "^26.0.3",
 		"typescript": "^7.1.2",
 		"vite": "catalog:",
 		"vite-plus": "catalog:",
