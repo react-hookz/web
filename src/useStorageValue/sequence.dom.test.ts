@@ -1,5 +1,5 @@
 import {act, renderHook} from '@ver0/react-hooks-testing';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
 import {useStorageValue} from './index.js';
 import {expectResultValue} from '../util/testing/test-helpers.js';
 
@@ -82,6 +82,7 @@ describe.each(['localStorage', 'sessionStorage'] as const)('useStorageValue sequ
 		expect(expectResultValue(result).value).toBe(6);
 		expect(storage.getItem('counter')).toBe('6');
 	});
+
 	it('uses the parsed value rather than the unprocessed setter argument', async () => {
 		const storage = globalThis[storageName];
 		const {result} = await renderHook(() =>
