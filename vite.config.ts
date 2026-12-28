@@ -1,5 +1,6 @@
 import type {OxlintConfig} from 'vite-plus/lint';
 import {defineConfig} from 'vite-plus';
+import {playwright} from 'vite-plus/test/browser-playwright';
 import javascript from '@ver0/oxlint-config/javascript.js';
 import typescript from '@ver0/oxlint-config/typescript.js';
 import react from '@ver0/oxlint-config/react.js';
@@ -71,6 +72,19 @@ export default defineConfig({
 					name: 'SSR',
 					include: ['**/*.ssr.test.ts'],
 					environment: 'node',
+				},
+			},
+			{
+				test: {
+					name: 'Browser',
+					include: ['**/*.browser.test.ts'],
+					browser: {
+						enabled: true,
+						headless: true,
+						screenshotFailures: false,
+						provider: playwright(),
+						instances: [{browser: 'chromium'}],
+					},
 				},
 			},
 		],

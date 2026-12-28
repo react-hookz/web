@@ -31,6 +31,7 @@ updates:
       - dependency-name: 'vite'
       - dependency-name: 'vite-plus'
       - dependency-name: 'vitest'
+      - dependency-name: '@vitest/browser-playwright'
       - dependency-name: '@vitest/coverage-v8'
     groups:
       dev-dependencies:

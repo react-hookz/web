@@ -11,12 +11,13 @@ repository-wide rules.
 ## Stack
 
 - Vite+ is the toolchain: `vp fmt`, `vp lint`, `vp test`. All three configured in `vite.config.ts`, nowhere else.
-- Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Two projects split by
-  filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node. Tests in a file with any other name never run.
-- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest` and `@vitest/coverage-v8` move together: the
-  `.yarnrc.yml` catalog pins all four, and `resolutions` also pins `vite` and `vitest`. Upgrade them only with
-  `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries that the migration adds: they
-  exempt the toolchain from the release-age gate.
+- Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Three projects split by
+  filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node, `*.browser.test.ts` in headless Chromium. Tests in a
+  file with any other name never run.
+- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest`, `@vitest/browser-playwright` and
+  `@vitest/coverage-v8` move together: the `.yarnrc.yml` catalog pins all five, and `resolutions` also pins `vite` and
+  `vitest`. Upgrade them only with `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries
+  that the migration adds: they exempt the toolchain from the release-age gate.
 - yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
@@ -47,7 +48,7 @@ repository-wide rules.
 
 **Tests:**
 
-- Every hook needs both files; SSR tests cover at least `'should be defined'` and `'should render'`.
+- Every hook needs a DOM and an SSR test file; SSR tests cover at least `'should be defined'` and `'should render'`.
 - Assertions on hook output go through the helpers in `src/util/testing/test-helpers.ts` — `expectResultValue` and
   `expectCallArgs` — which assert presence instead of asserting types away.
 - Browser APIs that jsdom lacks or cannot change are faked in `src/util/testing/fakes/`. The setup file
@@ -76,7 +77,9 @@ repository-wide rules.
   formatting.
 - `vp lint` — oxlint plus full type-check diagnostics from tsrs (`lint.options.typeCheck`), so this also type-checks
   test files, which `tsconfig.build.json` excludes.
-- `vp test` — full suite, one run; `vp test --coverage` for coverage.
+- `vp test` — full suite, one run; `vp test --coverage` for coverage. The Browser project needs
+  `vp exec playwright install --only-shell chromium` once, and again after each `playwright` upgrade. A bare Linux host
+  also needs `--with-deps`.
 - `tsc --project ./tsconfig.build.json` — the build; `isolatedDeclarations` violations surface only here.
 
 ## Critical Constraints
