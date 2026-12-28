@@ -53,6 +53,18 @@ describe('usePreviousDistinct', () => {
 		expect(result.value).toBe(0); // Asserting against first re-render. value has now changed
 	});
 
+	it('should return the previous function without calling it', async () => {
+		const first = vi.fn();
+		const second = vi.fn();
+		const {result, rerender} = await renderHook(({state}) => usePreviousDistinct(state), {
+			initialProps: {state: first},
+		});
+
+		await rerender({state: second});
+		expect(first).not.toHaveBeenCalled();
+		expect(result.value).toBe(first);
+	});
+
 	it('should update previous value only after render with different value', async () => {
 		const {result, rerender} = await renderHook(({state}) => usePreviousDistinct(state), {
 			initialProps: {state: 0},
