@@ -40,10 +40,12 @@ Then fork the repository and run:
 git clone https://github.com/<your-username>/web.git
 cd web
 vp install
+vp exec playwright install --only-shell chromium
 vp check && vp test && vp run build
 ```
 
-All of it should pass before you change anything. If this is your first pull request,
+Some tests run in a real browser, `playwright install` downloads it. On Linux add `--with-deps`, so it installs the
+system libraries too. All of it should pass before you change anything. If this is your first pull request,
 [First Contributions](https://github.com/firstcontributions/first-contributions) explains how to work with forks.
 
 | Command         | What it does                                                       |
@@ -62,8 +64,8 @@ All of it should pass before you change anything. If this is your first pull req
   hook parameters and return values too, without `I` and `T` prefixes.
 - Import other hooks by path, `import {useToggle} from '../useToggle/index.js'`, never from `'..'`.
 - JSDoc of the hook is its documentation. Describe what the hook does and each of its arguments.
-- If you change behavior, add a test that fails without your change. `index.dom.test.ts` runs in jsdom and
-  `index.ssr.test.ts` runs in Node.js.
+- If you change behavior, add a test that fails without your change. `index.dom.test.ts` runs in jsdom,
+  `index.ssr.test.ts` runs in Node.js and `index.browser.test.ts` runs in Chromium.
 - In tests, read hook output through the helpers from `src/util/testing/test-helpers.ts`.
 - Browser APIs that jsdom does not have are faked for every DOM test, see `src/util/testing/fakes`. Control them from
   the test, like `network.goOffline()`, and do not write your own stub.

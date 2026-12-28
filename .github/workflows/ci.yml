@@ -75,6 +75,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: true
 
+      - name: 'Install Chromium'
+        run: vp exec playwright install --with-deps --only-shell chromium
+
       - name: 'Test'
         run:
           vp test --coverage --reporter='github-actions' --reporter='junit'
