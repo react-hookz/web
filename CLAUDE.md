@@ -49,6 +49,11 @@ repository-wide rules.
 **Tests:**
 
 - Every hook needs a DOM and an SSR test file; SSR tests cover at least `'should be defined'` and `'should render'`.
+- A hook that depends on an API faked in `src/util/testing/fakes/`, or on layout or viewport, also needs
+  `index.browser.test.ts`. It adds to the DOM tests and never replaces them.
+- Browser tests change the settings of the real browser: the viewport through `page.viewport`, and media features,
+  network and permissions through `cdp().send`, both from `vite-plus/test/browser`. Change the page with plain DOM
+  calls. Install no fake in them.
 - Assertions on hook output go through the helpers in `src/util/testing/test-helpers.ts` — `expectResultValue` and
   `expectCallArgs` — which assert presence instead of asserting types away.
 - Browser APIs that jsdom lacks or cannot change are faked in `src/util/testing/fakes/`. The setup file

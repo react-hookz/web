@@ -69,6 +69,8 @@ system libraries too. All of it should pass before you change anything. If this 
 - In tests, read hook output through the helpers from `src/util/testing/test-helpers.ts`.
 - Browser APIs that jsdom does not have are faked for every DOM test, see `src/util/testing/fakes`. Control them from
   the test, like `network.goOffline()`, and do not write your own stub.
+- Hooks that use these fakes, or depend on layout or viewport, have a browser test too, so we know how Chromium really
+  works.
 - Aim for full coverage, utility functions included. If some branch is unreachable, leave a comment why.
 
 ## Adding a hook
