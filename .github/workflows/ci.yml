@@ -101,13 +101,26 @@ jobs:
           files: coverage/test-report.junit.xml
           fail_ci_if_error: true
 
+  # constraint: the branch ruleset requires the status check ci-ok, and a check job missing from `needs` blocks no merge
+  ci-ok:
+    if: always()
+    needs: ['lint', 'build', 'test']
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Check that each job passed'
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          jq --exit-status 'all(. == "success")' <<< "$RESULTS"
+
   dependabot-merge:
     name: 'Dependabot automerge'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
       contents: write
-    needs: ['test', 'build', 'lint']
+    needs: ['ci-ok']
     if: github.actor == 'dependabot[bot]' && github.event_name == 'pull_request'
     steps:
       - uses: fastify/github-action-merge-dependabot@73ec4cbb5e56df5591eae286972d5b2201ffe90f # v3.15.0
