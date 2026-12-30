@@ -107,6 +107,26 @@ describe('useIntersectionObserver', () => {
 		expect(expectResultValue(hook2.result)).toBe(entry1);
 	});
 
+	it('should pass the last entry to a hook that joins an already observed target', async () => {
+		const div = document.createElement('div');
+		const hook1 = await renderHook(() => useIntersectionObserver(div));
+
+		const entry = createIntersectionEntry(div, 1);
+		await act(async () => {
+			intersectionObservers.notify(entry);
+			vi.runAllTimers();
+		});
+
+		const hook2 = await renderHook(() => useIntersectionObserver(div));
+		await act(async () => {
+			vi.runAllTimers();
+		});
+
+		expect(expectResultValue(hook2.result)).toBe(entry);
+		await hook1.unmount();
+		await hook2.unmount();
+	});
+
 	it('should disconnect observer if last hook unmounted', async () => {
 		const div1 = document.createElement('div');
 		const div2 = document.createElement('div');
