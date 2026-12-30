@@ -31,12 +31,17 @@ const getObserverEntry = (options: IntersectionObserverInit): ObserverEntry => {
 	if (!observerEntry) {
 		const callbacks = new Map<Element, Set<IntersectionEntryCallback>>();
 
+		// The observer reports a target only when it changes, so late subscribers get the last entry
+		const lastEntries = new Map<Element, IntersectionObserverEntry>();
+
 		const observer = new IntersectionObserver((entries) => {
 			for (const entry of entries) {
 				const cbs = callbacks.get(entry.target);
 				if (cbs === undefined || cbs.size === 0) {
 					continue;
 				}
+
+				lastEntries.set(entry.target, entry);
 
 				for (const cb of cbs) {
 					setTimeout(() => {
@@ -58,6 +63,14 @@ const getObserverEntry = (options: IntersectionObserverInit): ObserverEntry => {
 					observer.observe(target);
 				}
 
+				const lastEntry = lastEntries.get(target);
+
+				if (lastEntry) {
+					setTimeout(() => {
+						callback(lastEntry);
+					}, 0);
+				}
+
 				// As Set is duplicate-safe - simply add callback on each call
 				cbs.add(callback);
 			},
@@ -74,6 +87,7 @@ const getObserverEntry = (options: IntersectionObserverInit): ObserverEntry => {
 					if (cbs.size === 0) {
 						// If no observers left unregister target completely
 						callbacks.delete(target);
+						lastEntries.delete(target);
 						observer.unobserve(target);
 
 						// If not tracked elements left - disconnect observer

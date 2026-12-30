@@ -49,4 +49,21 @@ describe('useIntersectionObserver', () => {
 			expect(expectResultValue(result)).toMatchObject({isIntersecting: true, intersectionRatio: 1});
 		});
 	});
+
+	it('should give the entry to a hook that joins an already observed target', async () => {
+		const target = document.createElement('div');
+		// Fixed, so the scroll position left by the tests above does not matter
+		target.style.cssText = 'position: fixed; top: 0; width: 50px; height: 50px';
+		document.body.append(target);
+
+		const first = await renderHook(() => useIntersectionObserver(target));
+		await vi.waitFor(() => {
+			expect(expectResultValue(first.result)).toMatchObject({target, isIntersecting: true});
+		});
+
+		const second = await renderHook(() => useIntersectionObserver(target));
+		await vi.waitFor(() => {
+			expect(expectResultValue(second.result)).toMatchObject({target, isIntersecting: true});
+		});
+	});
 });
