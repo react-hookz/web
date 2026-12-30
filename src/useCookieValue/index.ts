@@ -4,6 +4,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {useFirstMountState} from '../useFirstMountState/index.js';
 import {useMountEffect} from '../useMountEffect/index.js';
 import {useSyncedRef} from '../useSyncedRef/index.js';
+import {useUpdateEffect} from '../useUpdateEffect/index.js';
 import {isBrowser} from '../util/const.js';
 
 const cookiesSetters = new Map<string, Set<Dispatch<string | null>>>();
@@ -120,6 +121,10 @@ export function useCookieValue(key: string, options: UseCookieValueOptions = {})
 			methods.current.fetch();
 		}
 	});
+
+	useUpdateEffect(() => {
+		methods.current.fetch();
+	}, [key]);
 
 	useEffect(() => {
 		registerSetter(key, setState);

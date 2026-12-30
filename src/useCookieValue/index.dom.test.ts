@@ -128,6 +128,22 @@ describe('useCookieValue', () => {
 		expect(value2[0]).toBe(null);
 	});
 
+	it('should return the value of the new cookie when `key` changes', async () => {
+		Cookies.set('react-hookz-a', 'A');
+		Cookies.set('react-hookz-b', 'B');
+
+		const {result, rerender} = await renderHook(({cookieKey}) => useCookieValue(cookieKey), {
+			initialProps: {cookieKey: 'react-hookz-a'},
+		});
+		expect(expectResultValue(result)[0]).toBe('A');
+
+		await rerender({cookieKey: 'react-hookz-b'});
+		expect(expectResultValue(result)[0]).toBe('B');
+
+		Cookies.remove('react-hookz-a');
+		Cookies.remove('react-hookz-b');
+	});
+
 	it('should return stable methods', async () => {
 		const {result, rerender} = await renderHook(() => useCookieValue('react-hookz'));
 
