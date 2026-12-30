@@ -27,10 +27,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # setup-vp replaces corepack + setup-node + dependency cache: it installs
-      # vp (version resolved from the vite-plus catalog entry in .yarnrc.yml),
-      # sets up Node and the pinned yarn, caches the yarn store and installs
-      # the dependencies.
       - name: 'Setup Vite+'
         uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:

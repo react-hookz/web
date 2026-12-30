@@ -14,10 +14,15 @@ repository-wide rules.
 - Vitest 5, bundled with vite-plus; tests import from `vite-plus/test`, never from `vitest`. Three projects split by
   filename: `*.dom.test.ts` runs in jsdom, `*.ssr.test.ts` in node, `*.browser.test.ts` in headless Chromium. Tests in a
   file with any other name never run.
-- `vite-plus`, the `vite` alias to `@voidzero-dev/vite-plus-core`, `vitest`, `@vitest/browser-playwright` and
-  `@vitest/coverage-v8` move together: the `.yarnrc.yml` catalog pins all five, and `resolutions` also pins `vite` and
-  `vitest`. Upgrade them only with `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries
-  that the migration adds: they exempt the toolchain from the release-age gate.
+- `vite-plus`, `vite` (an alias to `@voidzero-dev/vite-plus-core`), `vitest`, `@vitest/browser-playwright` and
+  `@vitest/coverage-v8` move together, and Dependabot ignores them. Declare all five at exact versions: `vite-plus`
+  depends on one exact `vitest`, and a range can install a second copy.
+- Keep `vite` and `vitest` declared, although no file imports them: `vitest` is a peer of both `@vitest/*` packages, and
+  `vite` is a peer of `vitest`. The `vite` alias is the only entry in `resolutions`.
+- Update Vite+ with the global `vp`: run `vp upgrade`, then `vp migrate`. Keep the `vite` resolution that it writes and
+  undo its other package-manager settings. Replace each `catalog:` with the exact version from the catalog. Then remove
+  the catalog and the added `npmPreapprovedPackages` entries from `.yarnrc.yml`, and any `vitest` resolution. Keep the
+  `@ver0/*` entry. Run `vp install` last: it updates the lockfile.
 - yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - `release.yml` runs semantic-release on the commit that CI passed, after each successful `CI` run on `master`. To
   release by hand, dispatch `CI` on `master`. npm publishing uses trusted publishing (OIDC), and GitHub operations use
