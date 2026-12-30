@@ -20,7 +20,8 @@ repository-wide rules.
   that the migration adds: they exempt the toolchain from the release-age gate.
 - yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
 - `release.yml` runs semantic-release on the commit that CI passed, after each successful `CI` run on `master`. To
-  release by hand, dispatch `CI` on `master`.
+  release by hand, dispatch `CI` on `master`. npm publishing uses trusted publishing (OIDC), and GitHub operations use
+  the job token.
 - GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
   `corepack enable`, no `actions/setup-node` and no direct `yarn` call belongs in a workflow.
