@@ -9,11 +9,10 @@ on:
       - master
   workflow_dispatch:
 
-# Superseded PR runs are pointless; master runs must finish, since Release
-# triggers on their completion.
 concurrency:
-  group: '${{ github.workflow }}-${{ github.ref }}'
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # constraint: GitHub also cancels a pending run when a newer run joins its group, so only pull request runs share one
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
