@@ -858,8 +858,8 @@ __metadata:
     "@ver0/deep-equal": "npm:^2.1.2"
     "@ver0/oxlint-config": "npm:^2.0.4"
     "@ver0/react-hooks-testing": "npm:^1.0.3"
-    "@vitest/browser-playwright": "catalog:"
-    "@vitest/coverage-v8": "catalog:"
+    "@vitest/browser-playwright": "npm:5.1.2"
+    "@vitest/coverage-v8": "npm:5.1.2"
     js-cookie: "npm:^3.0.8"
     jsdom: "npm:^31.3.0"
     playwright: "npm:^1.66.1"
@@ -868,9 +868,9 @@ __metadata:
     rimraf: "npm:^6.1.6"
     semantic-release: "npm:^26.0.3"
     typescript: "npm:^7.1.2"
-    vite: "catalog:"
-    vite-plus: "catalog:"
-    vitest: "catalog:"
+    vite: "npm:@voidzero-dev/vite-plus-core@8.4.5000"
+    vite-plus: "npm:1.12.0"
+    vitest: "npm:5.1.2"
   peerDependencies:
     js-cookie: ^3.0.5
     react: ^16.8 || ^17 || ^18 || ^19
