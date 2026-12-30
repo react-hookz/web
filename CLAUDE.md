@@ -19,7 +19,9 @@ repository-wide rules.
   `vitest`. Upgrade them only with `vp migrate`; Dependabot ignores them. Remove the `npmPreapprovedPackages` entries
   that the migration adds: they exempt the toolchain from the release-age gate.
 - yarn 4, for dependency work only (`yarn up <pkg>`, `yarn install --immutable`).
-- semantic-release publishes from `master`; GitHub Actions are SHA-pinned via `pinact`.
+- `release.yml` runs semantic-release on the commit that CI passed, after each successful `CI` run on `master`. To
+  release by hand, dispatch `CI` on `master`.
+- GitHub Actions are SHA-pinned via `pinact`.
 - CI goes through `vp` only: `voidzero-dev/setup-vp` provides Node, yarn, the dependency cache and the install, so no
   `corepack enable`, no `actions/setup-node` and no direct `yarn` call belongs in a workflow.
 

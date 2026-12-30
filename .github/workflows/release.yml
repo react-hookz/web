@@ -5,13 +5,6 @@ on:
     workflows: ['CI']
     types: [completed]
     branches: [master]
-  workflow_dispatch:
-
-# Two master pushes in quick succession queue two release runs against the same
-# HEAD; serialising them keeps semantic-release from racing on the tag push.
-concurrency:
-  group: 'release'
-  cancel-in-progress: false
 
 permissions: {}
 
@@ -19,9 +12,7 @@ jobs:
   semantic-release:
     name: 'Release'
     runs-on: ubuntu-latest
-    if:
-      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push')
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
     permissions:
       contents: read
       # required for npm trusted publishing (OIDC)
@@ -30,7 +21,7 @@ jobs:
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 'master'
+          ref: ${{ github.event.workflow_run.head_sha }}
           # the job token is read-only; git push must use the GH_TOKEN PAT from env
           persist-credentials: false
       - name: 'Setup Vite+'
