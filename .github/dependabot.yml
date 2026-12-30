@@ -34,6 +34,13 @@ updates:
       - dependency-name: '@vitest/browser-playwright'
       - dependency-name: '@vitest/coverage-v8'
     groups:
+      # constraint: Dependabot puts a dependency in the first group that matches it
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
       dev-dependencies:
         dependency-type: development
         update-types:
