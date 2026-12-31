@@ -136,6 +136,33 @@ describe('useAsync', () => {
 		});
 	});
 
+	it('should not cause an unhandled rejection if the promise returned by `execute` is ignored', async () => {
+		const onUnhandledRejection = vi.fn<(reason: unknown) => void>();
+		process.on('unhandledRejection', onUnhandledRejection);
+
+		const err = new Error('some error');
+		const {result} = await renderHook(() =>
+			useAsync(async () => {
+				throw err;
+			}),
+		);
+
+		await act(async () => {
+			const [, actions] = expectResultValue(result);
+			void actions.execute();
+		});
+
+		// Unhandled rejections are reported after the microtask queue is drained
+		await new Promise((resolve) => {
+			setTimeout(resolve, 0);
+		});
+		process.off('unhandledRejection', onUnhandledRejection);
+
+		const [state] = expectResultValue(result);
+		expect(state).toStrictEqual({status: 'error', error: err, result: undefined});
+		expect(onUnhandledRejection).not.toHaveBeenCalled();
+	});
+
 	it('should set `error` status and store `error` state field on reject', async () => {
 		const [spy, , reject] = getControllableAsync<number>();
 		const {result} = await renderHook(() => useAsync(spy));

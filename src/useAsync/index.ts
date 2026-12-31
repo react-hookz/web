@@ -76,7 +76,9 @@ export function useAsync<Result, Args extends unknown[] = unknown[]>(
 	const argsRef = useRef<Args>(undefined);
 
 	const methods = useSyncedRef({
-		async execute(...params: Args) {
+		// Not async, as that would return a new promise, and its rejection would be unhandled
+		// eslint-disable-next-line @typescript-eslint/promise-function-async
+		execute(...params: Args) {
 			argsRef.current = params;
 			const promise = asyncFn(...params);
 			promiseRef.current = promise;
@@ -123,7 +125,8 @@ export function useAsync<Result, Args extends unknown[] = unknown[]>(
 				reset() {
 					methods.current.reset();
 				},
-				execute: async (...params: Args) => methods.current.execute(...params),
+				// eslint-disable-next-line @typescript-eslint/promise-function-async
+				execute: (...params: Args) => methods.current.execute(...params),
 			}),
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[],
