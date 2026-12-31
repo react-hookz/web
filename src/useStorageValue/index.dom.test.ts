@@ -316,6 +316,43 @@ describe('useStorageValue', () => {
 			globalThis.localStorage.removeItem('foo');
 		});
 
+		it.each([
+			{newValue: '"updated"', expected: 'updated'},
+			{newValue: null, expected: 'default value'},
+		])('should handle storage events for an empty-string key ($newValue)', async ({newValue, expected}) => {
+			const {localStorage, sessionStorage} = globalThis;
+			localStorage.setItem('', '"initial"');
+			try {
+				const {result} = await renderHook(() => ({
+					empty: useStorageValue(localStorage, '', {defaultValue: 'default value'}).value,
+					named: useStorageValue(localStorage, 'unrelated', {defaultValue: 'named value'}).value,
+					otherStorage: useStorageValue(sessionStorage, '', {defaultValue: 'other storage'}).value,
+				}));
+				expect(expectResultValue(result)).toEqual({
+					empty: 'initial',
+					named: 'named value',
+					otherStorage: 'other storage',
+				});
+
+				await act(async () => {
+					if (newValue === null) {
+						localStorage.removeItem('');
+					} else {
+						localStorage.setItem('', newValue);
+					}
+					globalThis.dispatchEvent(new StorageEvent('storage', {key: '', storageArea: localStorage, newValue}));
+				});
+
+				expect(expectResultValue(result)).toEqual({
+					empty: expected,
+					named: 'named value',
+					otherStorage: 'other storage',
+				});
+			} finally {
+				localStorage.removeItem('');
+			}
+		});
+
 		it('should reset state if tracked key is removed', async () => {
 			globalThis.localStorage.setItem('foo', '"bar"');
 			const {result} = await renderHook(() =>
