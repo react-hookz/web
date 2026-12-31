@@ -32,6 +32,30 @@ describe('useQueue', () => {
 		expect(value.first).toBe(1);
 	});
 
+	it('should return each item once when removing twice before rerender', async () => {
+		const {result} = await renderHook(() => useQueue(['a', 'b', 'c']));
+		const queue = expectResultValue(result);
+
+		await act(async () => {
+			expect(queue.remove()).toBe('a');
+			expect(queue.remove()).toBe('b');
+		});
+
+		expect(expectResultValue(result).items).toStrictEqual(['c']);
+	});
+
+	it('should return an item added before rerender', async () => {
+		const {result} = await renderHook(() => useQueue<number>());
+		const queue = expectResultValue(result);
+
+		await act(async () => {
+			queue.add(0);
+			expect(queue.remove()).toBe(0);
+		});
+
+		expect(expectResultValue(result).items).toStrictEqual([]);
+	});
+
 	it('should return undefined removing from an empty queue', async () => {
 		const {result} = await renderHook(() => useQueue<number>());
 		const value = expectResultValue(result);
