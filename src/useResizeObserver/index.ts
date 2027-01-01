@@ -27,6 +27,7 @@ function getResizeObserver(box: ResizeObserverBoxOptions): ResizeObserverSinglet
 	}
 
 	const callbacks = new Map<Element, Set<UseResizeObserverCallback>>();
+	const lastEntries = new Map<Element, ResizeObserverEntry>();
 
 	const observer = new ResizeObserver((entries) => {
 		for (const entry of entries) {
@@ -34,6 +35,8 @@ function getResizeObserver(box: ResizeObserverBoxOptions): ResizeObserverSinglet
 			if (cbs === undefined || cbs.size === 0) {
 				continue;
 			}
+
+			lastEntries.set(entry.target, entry);
 
 			for (const cb of cbs) {
 				setTimeout(() => {
@@ -57,6 +60,13 @@ function getResizeObserver(box: ResizeObserverBoxOptions): ResizeObserverSinglet
 
 			// As Set is duplicate-safe - simply add callback on each call
 			cbs.add(callback);
+
+			const entry = lastEntries.get(target);
+			if (entry) {
+				setTimeout(() => {
+					callback(entry);
+				}, 0);
+			}
 		},
 		unsubscribe(target, callback) {
 			const cbs = callbacks.get(target);
@@ -71,6 +81,7 @@ function getResizeObserver(box: ResizeObserverBoxOptions): ResizeObserverSinglet
 				if (cbs.size === 0) {
 					// If no observers left unregister target completely
 					callbacks.delete(target);
+					lastEntries.delete(target);
 					observer.unobserve(target);
 				}
 			}
@@ -84,6 +95,7 @@ function getResizeObserver(box: ResizeObserverBoxOptions): ResizeObserverSinglet
 
 /**
  * Invokes a callback whenever ResizeObserver detects a change to target's size.
+ * A new subscriber also receives the latest observed entry asynchronously.
  *
  * @param target React reference or Element to track.
  * @param callback Callback that will be invoked on resize.
