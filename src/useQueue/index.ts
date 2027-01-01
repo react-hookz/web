@@ -36,7 +36,7 @@ export type QueueMethods<T> = {
  * @param initialValue The initial value. Defaults to an empty array.
  */
 export function useQueue<T>(initialValue: T[] = []): QueueMethods<T> {
-	const [list, {removeAt, push}] = useList(initialValue);
+	const [list, {set, push}] = useList(initialValue);
 	const listRef = useSyncedRef(list);
 
 	return useMemo(
@@ -45,9 +45,12 @@ export function useQueue<T>(initialValue: T[] = []): QueueMethods<T> {
 				push(value);
 			},
 			remove() {
-				const value = listRef.current[0];
+				let value: T | undefined;
 
-				removeAt(0);
+				set((items) => {
+					value = items[0];
+					return items.slice(1);
+				});
 
 				return value;
 			},
