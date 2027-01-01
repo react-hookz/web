@@ -23,6 +23,41 @@ describe('useResizeObserver', () => {
 		});
 	});
 
+	it.each([
+		{box: 'content-box', width: 200, height: 50},
+		{box: 'border-box', width: 220, height: 70},
+	] as const)('should report $box to a late subscriber without another resize', async ({box, width, height}) => {
+		const div = document.createElement('div');
+		div.style.cssText = 'width: 100px; height: 50px; padding: 10px';
+		document.body.append(div);
+		const first = vi.fn();
+		const late = vi.fn<(entry: ResizeObserverEntry) => void>();
+		await renderHook(() => {
+			useResizeObserver(div, first, true, box);
+		});
+		await vi.waitFor(() => {
+			expect(first).toHaveBeenCalledTimes(1);
+		});
+		div.style.width = '200px';
+		await vi.waitFor(() => {
+			expect(first).toHaveBeenCalledTimes(2);
+		});
+
+		await renderHook(() => {
+			useResizeObserver(div, late, true, box);
+		});
+		await vi.waitFor(() => {
+			expect(late).toHaveBeenCalledTimes(1);
+		});
+		const entry = expectCallArgs(late)[0];
+		expect(entry.target).toBe(div);
+		expect(entry[box === 'border-box' ? 'borderBoxSize' : 'contentBoxSize'][0]).toMatchObject({
+			inlineSize: width,
+			blockSize: height,
+		});
+		expect(first).toHaveBeenCalledTimes(2);
+	});
+
 	it('should react only to changes of the requested box model', async () => {
 		const div = document.createElement('div');
 		div.style.cssText = 'position: absolute; left: 0; width: 100.25px; height: 50px';

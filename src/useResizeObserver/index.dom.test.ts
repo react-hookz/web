@@ -123,6 +123,74 @@ describe('useResizeObserver', () => {
 		expect(spy2).toHaveBeenCalledExactlyOnceWith(entry2);
 	});
 
+	it.each(['content-box', 'border-box', 'device-pixel-content-box'] as const)(
+		'should give a late subscriber the latest %s entry asynchronously',
+		async (box) => {
+			const div = document.createElement('div');
+			const first = vi.fn();
+			const late = vi.fn();
+			await renderHook(() => {
+				useResizeObserver(div, first, true, box);
+			});
+			resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}));
+			vi.advanceTimersByTime(1);
+			const latest = createResizeEntry(div, {width: 200, height: 50});
+			resizeObservers.notify(latest);
+			vi.advanceTimersByTime(1);
+
+			await renderHook(() => {
+				useResizeObserver(div, late, true, box);
+			});
+			expect(late).not.toHaveBeenCalled();
+			vi.advanceTimersByTime(1);
+			expect(late).toHaveBeenCalledExactlyOnceWith(latest);
+			expect(first).toHaveBeenCalledTimes(2);
+
+			const next = createResizeEntry(div, {width: 300, height: 50});
+			resizeObservers.notify(next);
+			vi.advanceTimersByTime(1);
+			expect(late).toHaveBeenLastCalledWith(next);
+			expect(first).toHaveBeenLastCalledWith(next);
+		},
+	);
+
+	it('should not call a late subscriber after unmount', async () => {
+		const div = document.createElement('div');
+		await renderHook(() => {
+			useResizeObserver(div, () => {});
+		});
+		resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}));
+		vi.advanceTimersByTime(1);
+		const late = vi.fn();
+		const {unmount} = await renderHook(() => {
+			useResizeObserver(div, late);
+		});
+		await unmount();
+		vi.advanceTimersByTime(1);
+		expect(late).not.toHaveBeenCalled();
+	});
+
+	it('should drop the cached size after the last subscriber leaves', async () => {
+		const div = document.createElement('div');
+		const {unmount} = await renderHook(() => {
+			useResizeObserver(div, () => {});
+		});
+		resizeObservers.notify(createResizeEntry(div, {width: 100, height: 50}));
+		vi.advanceTimersByTime(1);
+		await unmount();
+
+		const fresh = vi.fn();
+		await renderHook(() => {
+			useResizeObserver(div, fresh);
+		});
+		vi.advanceTimersByTime(1);
+		expect(fresh).not.toHaveBeenCalled();
+		const entry = createResizeEntry(div, {width: 200, height: 50});
+		resizeObservers.notify(entry);
+		vi.advanceTimersByTime(1);
+		expect(fresh).toHaveBeenCalledExactlyOnceWith(entry);
+	});
+
 	it('should unsubscribe on component unmount', async () => {
 		const div = document.createElement('div');
 		const {unmount} = await renderHook(() => {
