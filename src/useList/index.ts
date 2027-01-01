@@ -150,7 +150,7 @@ export function useList<T>(initialList: InitialState<T[]>): [T[], ListActions<T>
 			removeAt(index: number) {
 				actions.set((currentList: T[]) => {
 					const listCopy = [...currentList];
-					if (index < listCopy.length) {
+					if (index >= 0 && index < listCopy.length) {
 						listCopy.splice(index, 1);
 					}
 

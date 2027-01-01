@@ -371,6 +371,20 @@ describe('useList', () => {
 			const updatedValue = expectResultValue(result);
 			expect(updatedValue[0]).toEqual([1, 0, 2]);
 		});
+
+		it('should not remove items if given index is negative', async () => {
+			const {result} = await renderHook(() => useList([1, 0, 2]));
+
+			const initialValue = expectResultValue(result);
+			const {removeAt} = initialValue[1];
+
+			await act(async () => {
+				removeAt(-1);
+			});
+
+			const updatedValue = expectResultValue(result);
+			expect(updatedValue[0]).toEqual([1, 0, 2]);
+		});
 	});
 
 	describe('clear', () => {
