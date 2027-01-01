@@ -7,8 +7,7 @@ import {useThrottledCallback} from '../useThrottledCallback/index.js';
  *
  * @param callback Callback like for `useEffect`, but without ability to return
  * a cleanup function.
- * @param deps Dependencies list that will be passed to underlying `useEffect`
- * and `useThrottledCallback`.
+ * @param deps Dependency list like the one passed to `useEffect`. Pass `null` or `undefined` to schedule after every render.
  * @param delay Throttle delay.
  * @param noTrailing If `noTrailing` is true, callback will only execute every
  * `delay` milliseconds, otherwise, callback will be executed one final time
@@ -16,10 +15,21 @@ import {useThrottledCallback} from '../useThrottledCallback/index.js';
  */
 export function useThrottledEffect(
 	callback: (...args: any[]) => void,
-	deps: DependencyList,
+	deps: DependencyList | null | undefined,
 	delay: number,
 	noTrailing = false,
 ): void {
-	// eslint-disable-next-line react-hooks/exhaustive-deps
-	useEffect(useThrottledCallback(callback, deps, delay, noTrailing), deps);
+	const throttled = useThrottledCallback(
+		(effect: () => void) => {
+			effect();
+		},
+		[],
+		delay,
+		noTrailing,
+	);
+
+	useEffect(() => {
+		throttled(callback);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, deps ?? undefined);
 }
